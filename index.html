@@ -412,6 +412,43 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 </div></div>
 
 <style>
+/* ===== 코드 서식: 채우기 방식 ===== */
+.m-fill.d,.m-fill.cc,.m-fill.code,.m-fill.mine,.sum .m-fill,.opts .m-fill{background:var(--f)}
+.m-text.d,.m-outline.d{background:var(--bg)}
+.m-text.d:not(.sel){border-color:var(--line)}
+.m-outline.d:not(.sel){border-color:var(--t)}
+.m-text.cc,.m-text.code,.sum .m-text,.opts .m-text{background:transparent}
+.m-text.cc{border-color:var(--line)}
+.m-outline.cc,.m-outline.code,.sum .m-outline,.opts .m-outline{background:transparent;box-shadow:inset 0 0 0 2px var(--t)}
+.m-text.mine,.m-outline.mine{background:var(--sub)}
+.m-outline.mine{box-shadow:inset 0 0 0 2px var(--t)}
+.th .pv i.m-text{background:var(--bg);border:1px solid var(--line)}
+.th .pv i.m-outline{background:var(--bg);border:2px solid var(--t)}
+.th .pv i.m-fill{background:var(--f);border:0}
+/* 서식 편집 */
+.fl{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fl button.fr{display:grid;grid-template-columns:56px minmax(0,1fr) auto 20px;gap:12px;align-items:center;min-height:60px;padding:8px 14px;text-align:start;background:var(--bg)}
+.fl button.fr + button.fr{border-top:1px solid var(--line)}
+.fr .pc{display:grid;place-items:center;height:42px;border-radius:10px;border:2px solid transparent;background:var(--f);color:var(--t);font-weight:800;font-size:16px}
+.fr .pc.k-off,.fr .pc.k-none{background:var(--bg);border-color:var(--line)}
+.fr .pc.m-text{background:var(--bg);border-color:var(--line)}.fr .pc.m-outline{background:var(--bg);border-color:var(--t)}.fr .pc.m-fill{background:var(--f);border-color:transparent}
+.fr b{font-size:16px}.fr small{color:var(--mut);font-size:13px}
+.fe-pv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:16px;background:var(--sub)}
+.fe-pv .d{min-height:88px;aspect-ratio:auto;pointer-events:none}
+.fe-pv .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;background:var(--sub);border-radius:12px}
+.seg3 button{min-height:40px;border-radius:9px;font-weight:700;color:var(--mut);font-size:15px}
+.seg3 button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.sw2{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
+.sw2 button,.sw2 label{position:relative;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center}
+.sw2 button[aria-pressed=true]{outline:3px solid var(--pt);outline-offset:1px}
+.sw2 label{background:conic-gradient(#f55,#fd4,#5d6,#4bf,#a6f,#f5a,#f55);cursor:pointer}
+.sw2 label input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.sw2 .none{font-size:12px;color:var(--mut);background:var(--bg)}
+.dis{opacity:.35;pointer-events:none}
+.addc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+</style>
+<style>
 /* ===== PC(넓은 화면) ===== */
 @media (min-width:1024px){
   .wrap{max-width:1280px;padding:0 28px}
@@ -469,7 +506,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v5';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v6';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -507,14 +544,34 @@ const isExcluded = code => exList().includes(norm(code));
 const shiftOf = code => S.settings.shifts.find(x => norm(x.code) === norm(code));
 const titleOf = code => { const d = shiftOf(code); return d && d.title.trim() ? d.title.trim() : code; };
 const OFFS = ['OF', 'OFF', '휴', '휴무', 'O', '연', '연차'];
-function kc(code) {      // 화면 색: 쉬는 날(OF·연차)은 빨간 글자, 나머지는 근무 색
-  if (!code) return 'k-none';
-  const n = norm(code);
+function kcBase(n) {
   if (OFFS.includes(n)) return 'k-off';
   if (['D', 'E', 'N', 'MD'].includes(n)) return 'k-' + n;
   if (n === '반' || n === '반차') return 'k-반';
   return 'k-etc';
 }
+/* 코드별 서식 (메뉴 > 테마 > 근무 코드 서식): {코드: {bg, fg, mode: fill|text|outline}} */
+let FMT = {};
+try { FMT = JSON.parse(localStorage.getItem('dutycal.fmt')) || {}; } catch (e) { FMT = {}; }
+const slug = n => [...n].map(c => c.codePointAt(0).toString(16)).join('-');
+const baseMode = n => OFFS.includes(n) ? 'text' : 'fill';
+function kc(code) {      // 화면 색: 쉬는 날(OF·연차)은 빨간 글자, 나머지는 근무 색, 사용자가 정한 서식이 있으면 그것
+  if (!code) return 'k-none';
+  const n = norm(code), f = FMT[n], b = kcBase(n);
+  return f ? `${b} kf-${slug(n)} m-${f.mode || baseMode(n)}` : b;
+}
+function fmtCss() {
+  // 어두운 테마에서는 같은 색을 자동으로 어둡게(배경) / 밝게(글자) 맞춤
+  let css = '';
+  for (const [n, f] of Object.entries(FMT)) {
+    const bg = f.bg || (f.mode === 'fill' && OFFS.includes(n) ? '#eef0f3' : '');
+    css += `.kf-${slug(n)}{${bg ? `--f:light-dark(${bg},color-mix(in srgb,${bg} 30%,#12151c));` : ''}${f.fg ? `--t:light-dark(${f.fg},color-mix(in srgb,${f.fg} 55%,#fff));` : ''}}\n`;
+  }
+  let el = document.getElementById('fmtCss');
+  if (!el) { el = document.createElement('style'); el.id = 'fmtCss'; document.body.appendChild(el); }
+  el.textContent = css;
+}
+function saveFmt() { try { localStorage.setItem('dutycal.fmt', JSON.stringify(FMT)); } catch (e) {} fmtCss(); }
 const chip = code => code ? `<span class="code ${kc(code)}">${esc(code)}</span>` : '';
 const show = id => {
   for (const s of ['start', 'prog', 'review', 'main']) $('#' + s).classList.toggle('hide', s !== id);
@@ -1517,16 +1574,66 @@ function applyTheme(t) {
 function openTheme() {
   const cur = getTheme();
   const card = ([k, n]) => `<button class="th skin-${k === 'auto' ? 'light' : k}${k === 'auto' ? ' auto' : ''}" data-th="${k}" aria-pressed="${k === cur}">
-      <span class="pv"><i class="k-D">D</i><i class="k-E">E</i><i class="k-N">N</i><i class="k-off">OF</i></span>
+      <span class="pv">${['D', 'E', 'N', 'OF'].map(c => `<i class="${kc(c)}">${c}</i>`).join('')}</span>
       <span class="nm2">${n}<span></span></span></button>`;
-  openSheet({title: '테마', sub: '근무 색은 모든 테마에서 같은 색 계열로 보여요', body: `<div class="themes">${THEMES.map(card).join('')}</div>`});
+  openSheet({title: '테마', sub: '근무 코드 서식은 모든 테마에 같이 적용돼요',
+    body: `<div class="themes">${THEMES.map(card).join('')}</div>
+      <div class="sec" style="margin-top:22px">근무 코드 서식</div>
+      <div class="fl">${allCodes().map(fmtRow).join('')}</div>
+      <div class="addc"><input class="field" type="text" id="newCode" placeholder="코드 추가 (예: 교육)" aria-label="추가할 코드"><button class="btn" id="addCode">추가</button></div>`});
   $('#shB').onclick = e => {
-    const b = e.target.closest('[data-th]'); if (!b) return;
-    applyTheme(b.dataset.th);
-    document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const b = e.target.closest('[data-th]');
+    if (b) { applyTheme(b.dataset.th); document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+    const r = e.target.closest('[data-fc]'); if (r) { openFmt(r.dataset.fc); return; }
+    if (e.target.id === 'addCode') { const v = norm($('#newCode').value); if (v) { if (!FMT[v]) { FMT[v] = {mode: baseMode(v)}; saveFmt(); } openFmt(v); } }
   };
 }
+const MODES = [['fill', '칸 채우기'], ['text', '글자만'], ['outline', '테두리']];
+const BGS = ['#e2eeff', '#ffefd8', '#ebe5ff', '#daf4ec', '#edf7d4', '#fff4bf', '#ffe1e1', '#fde2ec', '#ddf3f6', '#eceff3', '#f1e4d6', '#ffffff'];
+const FGS = ['#1d5fd6', '#c06400', '#5a3fd0', '#0d7a61', '#567a00', '#8a6b00', '#e0393e', '#d9467f', '#0b7f93', '#4b5563', '#8a5a2b', '#121418'];
+function allCodes() {
+  const set = new Set(['D', 'E', 'N', 'MD', 'OF', '연', '반']);
+  Object.values(S.months).forEach(M => M.people.forEach(p => Object.values(p.codes).forEach(c => set.add(norm(c)))));
+  S.settings.shifts.forEach(x => x.code && set.add(norm(x.code)));
+  Object.keys(FMT).forEach(c => set.add(c));
+  return [...set];
+}
+function modeOf(n) { return (FMT[n] && FMT[n].mode) || baseMode(n); }
+function fmtRow(n) {
+  const m = modeOf(n);
+  return `<button class="fr" data-fc="${esc(n)}"><span class="pc ${kc(n)} m-${m}">${esc(n)}</span><span><b>${esc(n)}</b><br><small>${MODES.find(x => x[0] === m)[1]}${FMT[n] ? ' · 직접 정함' : ''}</small></span><span></span><span class="muted">${IC.r}</span></button>`;
+}
+function refreshViews() {
+  if (!$('#main').classList.contains('hide') && curMonth()) renderMain();
+  if (!$('#review').classList.contains('hide') && A.people) { renderClusters(); renderGrid(); }
+}
+function openFmt(n) {
+  const f = FMT[n] || {}, m = modeOf(n);
+  const sw = (list, cur, key) => list.map(c => `<button data-${key}="${c}" aria-pressed="${(cur || '').toLowerCase() === c}" style="background:${c}" aria-label="${c}"></button>`).join('')
+    + `<button data-${key}="" class="none" aria-pressed="${!cur}">기본</button>`
+    + `<label aria-label="직접 고르기"><input type="color" data-pick="${key}" value="${cur || (key === 'bg' ? '#e2eeff' : '#1d5fd6')}"></label>`;
+  openSheet({
+    title: `${n} 서식`, sub: '바꾸면 달력과 표에 바로 적용돼요',
+    tools: `<button class="ib" id="fmtBack" aria-label="뒤로">${IC.l}</button>`,
+    body: `<div class="fe-pv"><span class="d ${kc(n)} m-${m}"><span class="n">16</span><span class="cd">${esc(n)}</span></span><div class="chips">${chip(n)}<span class="muted" style="font-size:14px">달력 칸과 코드 표시 미리보기</span></div></div>
+      <div class="sec">채우기 방식</div><div class="seg3">${MODES.map(([k, l]) => `<button data-mode="${k}" aria-pressed="${k === m}">${l}</button>`).join('')}</div>
+      <div class="sec">칸 배경색</div><div class="sw2${m === 'fill' ? '' : ' dis'}" id="bgSw">${sw(BGS, f.bg, 'bg')}</div>
+      <div class="sec">글자색</div><div class="sw2" id="fgSw">${sw(FGS, f.fg, 'fg')}</div>
+      <p class="hintb">어두운 테마에서는 고른 색이 자동으로 어둡게(배경)·밝게(글자) 맞춰져요.</p>`,
+    foot: `<button class="btn" id="fmtReset">기본값으로</button><button class="btn pri" id="fmtDone">완료</button>`,
+  });
+  const set = patch => { FMT[n] = Object.assign({mode: modeOf(n)}, FMT[n], patch); saveFmt(); refreshViews(); openFmt(n); };
+  $('#shB').onclick = e => {
+    const md = e.target.closest('[data-mode]'); if (md) return set({mode: md.dataset.mode});
+    const b = e.target.closest('[data-bg]'); if (b) return set({bg: b.dataset.bg});
+    const g = e.target.closest('[data-fg]'); if (g) return set({fg: g.dataset.fg});
+  };
+  $('#shB').onchange = e => { const k = e.target.dataset.pick; if (k) set({[k]: e.target.value}); };
+  $('#fmtBack').onclick = openTheme; $('#fmtDone').onclick = openTheme;
+  $('#fmtReset').onclick = () => { delete FMT[n]; saveFmt(); refreshViews(); openFmt(n); };
+}
 if (getTheme() !== 'auto') applyTheme(getTheme());
+fmtCss();
 
 /* ================= 파일 올리기 ================= */
 async function handleFile(f) {
