@@ -270,6 +270,10 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
     <div class="calh"><h3 id="calT"></h3><span>날짜를 누르면 그날 근무 현황</span></div>
     <div class="cal" id="cal"></div>
   </div>
+  <div class="card hide" id="todayCard">
+    <div class="calh"><h3 id="todayT"></h3><button class="btn ghost" id="todayMore" style="min-height:36px;padding:0 6px;font-size:14px">크게 보기</button></div>
+    <div id="todayB"></div>
+  </div>
   <div class="acts2">
     <button class="btn pri" id="icsBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M12 13v5m-2.5-2.5L12 18l2.5-2.5"/></svg>캘린더에 넣기</button>
     <button class="btn" id="setBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>근무 시간 설정</button>
@@ -1171,6 +1175,7 @@ function renderCal() {
     h += `<button class="d ${kc(code)}${today ? ' today' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-day="${d}" aria-label="${M.m}월 ${d}일 ${esc(code)}"><span class="n">${d}</span><span class="cd">${esc(code)}</span></button>`;
   }
   $('#cal').innerHTML = h;
+  renderToday();
   // 요약
   if (me) {
     const cnt = {}; let off = 0;
@@ -1182,8 +1187,22 @@ function renderCal() {
 }
 $('#cal').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) openDay(+b.dataset.day); });
 
-function openDay(d) {
-  const M = curMonth(), n = dim(M.y, M.m), me = M.people.find(p => p.name === S.me);
+/* 오늘 근무 현황: 달력 아래에 항상 표시 (오늘이 든 달의 근무표가 있을 때) */
+function todayKey() { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; }
+function renderToday() {
+  const t = new Date(), M = S.months[todayKey()], card = $('#todayCard');
+  if (!M) { card.classList.add('hide'); return; }
+  card.classList.remove('hide');
+  $('#todayT').textContent = `오늘 근무 현황 · ${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]})`;
+  $('#todayB').innerHTML = dayBody(M, t.getDate()).body;
+}
+$('#todayMore').addEventListener('click', () => {
+  if (S.cur !== todayKey()) { S.cur = todayKey(); save(); renderMain(); }
+  openDay(new Date().getDate());
+});
+
+function dayBody(M, d) {
+  const me = M.people.find(p => p.name === S.me);
   const g = dayGroups(M, d), myCode = me ? me.codes[d] || '' : '';
   const dt = new Date(M.y, M.m - 1, d);
   const work = Object.keys(g).filter(c => !isExcluded(c)).sort((a, b) => (a === myCode ? -1 : b === myCode ? 1 : codeRank(a) - codeRank(b)));
@@ -1201,6 +1220,11 @@ function openDay(d) {
   body += `<div class="sec">그날 전체 근무</div>`;
   body += work.length ? `<div class="rows">${work.map(c => `<div class="row${c === myCode ? ' me' : ''}">${chip(c)}<div class="ppl">${g[c].map(person).join('')}</div></div>`).join('')}</div>` : '<p class="muted">근무 기록이 없습니다.</p>';
   if (rest.length) body += `<div class="sec">쉬는 사람</div><div class="rows">${rest.map(c => `<div class="row">${chip(c)}<div class="ppl">${g[c].map(p => `<span class="p mute">${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>`;
+  return {body, me, myCode, dt};
+}
+function openDay(d) {
+  const M = curMonth(), n = dim(M.y, M.m);
+  const {body, me, myCode, dt} = dayBody(M, d);
   openSheet({
     title: `${M.m}월 ${d}일 ${WD[dt.getDay()]}요일`,
     tools: `<button class="ib" id="dPrev" aria-label="전날" ${d <= 1 ? 'disabled' : ''}>${IC.l}</button><button class="ib" id="dNext" aria-label="다음 날" ${d >= n ? 'disabled' : ''}>${IC.r}</button>`,
