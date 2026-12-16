@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--sub:light-dark(#f4f5f7,#171a20);--card:light-dark(#fff,#15181e);--line:light-dark(#e7e9ee,#272b33);--ink:light-dark(#121418,#eef0f3);--mut:light-dark(#6b7280,#9aa1ac);--pt:light-dark(#3b5bfd,#8ea2ff);--pt-ink:light-dark(#fff,#0f1115);--pt-soft:light-dark(#eef1ff,#1d2240);--warn:light-dark(#e8553a,#ff8a70);--warn-soft:light-dark(#fff1ed,#3a1d17);--ok:light-dark(#1f9d55,#6fd49a);--ok-soft:light-dark(#eaf8f0,#15291e);--sun:light-dark(#e5484d,#ff8b8e);--sat:light-dark(#3b6ef5,#8fb0ff);--r:14px}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--sub:light-dark(#f4f5f7,#171a20);--card:light-dark(#fff,#15181e);--line:light-dark(#e7e9ee,#272b33);--ink:light-dark(#121418,#eef0f3);--mut:light-dark(#6b7280,#9aa1ac);--pt:light-dark(#3b5bfd,#8ea2ff);--pt-ink:light-dark(#fff,#0f1115);--pt-soft:light-dark(#eef1ff,#1d2240);--warn:light-dark(#e8553a,#ff8a70);--warn-soft:light-dark(#fff1ed,#3a1d17);--ok:light-dark(#1f9d55,#6fd49a);--ok-soft:light-dark(#eaf8f0,#15291e);--sun:light-dark(#e5484d,#ff8b8e);--rest:light-dark(#e0393e,#ff8b8e);--sat:light-dark(#3b6ef5,#8fb0ff);--r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sub);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -50,9 +50,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .k-반{--f:light-dark(#edf7d4,#25300f);--t:light-dark(#567a00,#c3e57a)}
 .k-연{--f:light-dark(#fff4bf,#3a3210);--t:light-dark(#8a6b00,#f2dc78)}
 .k-etc{--f:light-dark(#eef0f3,#22262e);--t:var(--ink)}
-.k-off{--f:transparent;--t:var(--mut)}
+.k-off{--f:transparent;--t:var(--rest)}
+.k-none{--f:transparent;--t:var(--mut)}
 .code{display:inline-grid;place-items:center;min-width:36px;height:28px;padding:0 8px;border-radius:8px;background:var(--f);color:var(--t);font-weight:800;font-size:14px;letter-spacing:-.01em}
-.k-off.code{background:var(--sub)}
+.k-off.code,.k-none.code{background:var(--sub)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -90,6 +91,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .illu .iw-sun{fill:var(--sun)}.illu .iw-sat{fill:var(--sat)}
 .illu .ic{fill:var(--f);stroke:var(--line);stroke-width:1}
 .illu .k-off .ic{fill:var(--bg)}
+.illu .k-off .ik{fill:var(--rest)}
 .illu .id{font:600 9px Pretendard,sans-serif;fill:var(--mut)}
 .illu .ik{font:800 13px Pretendard,sans-serif;fill:var(--t);text-anchor:middle}
 .hero h1{font-size:clamp(26px,6.4vw,34px);line-height:1.2;letter-spacing:-.03em;margin:14px 0 8px}
@@ -108,7 +110,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 </style>
 <section id="start" class="hide"><div class="wrap">
   <div class="hero" id="drop">
-    <svg class="illu" viewBox="0 0 368 296" role="img" aria-label="근무 코드로 칠해진 한 달 달력 예시"><text x="38.0" y="44" class="iw iw-sun">일</text><text x="88.0" y="44" class="iw">월</text><text x="138.0" y="44" class="iw">화</text><text x="188.0" y="44" class="iw">수</text><text x="238.0" y="44" class="iw">목</text><text x="288.0" y="44" class="iw">금</text><text x="338.0" y="44" class="iw iw-sat">토</text><g class="k-D"><rect x="116" y="56" width="44" height="40" rx="9" class="ic"/><text x="122" y="69" class="id">1</text><text x="138.0" y="86" class="ik">D</text></g><g class="k-D"><rect x="166" y="56" width="44" height="40" rx="9" class="ic"/><text x="172" y="69" class="id">2</text><text x="188.0" y="86" class="ik">D</text></g><g class="k-E"><rect x="216" y="56" width="44" height="40" rx="9" class="ic"/><text x="222" y="69" class="id">3</text><text x="238.0" y="86" class="ik">E</text></g><g class="k-E"><rect x="266" y="56" width="44" height="40" rx="9" class="ic"/><text x="272" y="69" class="id">4</text><text x="288.0" y="86" class="ik">E</text></g><g class="k-off"><rect x="316" y="56" width="44" height="40" rx="9" class="ic"/><text x="322" y="69" class="id">5</text><text x="338.0" y="86" class="ik">OF</text></g><g class="k-N"><rect x="16" y="102" width="44" height="40" rx="9" class="ic"/><text x="22" y="115" class="id">6</text><text x="38.0" y="132" class="ik">N</text></g><g class="k-N"><rect x="66" y="102" width="44" height="40" rx="9" class="ic"/><text x="72" y="115" class="id">7</text><text x="88.0" y="132" class="ik">N</text></g><g class="k-off"><rect x="116" y="102" width="44" height="40" rx="9" class="ic"/><text x="122" y="115" class="id">8</text><text x="138.0" y="132" class="ik">OF</text></g><g class="k-D"><rect x="166" y="102" width="44" height="40" rx="9" class="ic"/><text x="172" y="115" class="id">9</text><text x="188.0" y="132" class="ik">D</text></g><g class="k-D"><rect x="216" y="102" width="44" height="40" rx="9" class="ic"/><text x="222" y="115" class="id">10</text><text x="238.0" y="132" class="ik">D</text></g><g class="k-연"><rect x="266" y="102" width="44" height="40" rx="9" class="ic"/><text x="272" y="115" class="id">11</text><text x="288.0" y="132" class="ik">연</text></g><g class="k-E"><rect x="316" y="102" width="44" height="40" rx="9" class="ic"/><text x="322" y="115" class="id">12</text><text x="338.0" y="132" class="ik">E</text></g><g class="k-E"><rect x="16" y="148" width="44" height="40" rx="9" class="ic"/><text x="22" y="161" class="id">13</text><text x="38.0" y="178" class="ik">E</text></g><g class="k-off"><rect x="66" y="148" width="44" height="40" rx="9" class="ic"/><text x="72" y="161" class="id">14</text><text x="88.0" y="178" class="ik">OF</text></g><g class="k-N"><rect x="116" y="148" width="44" height="40" rx="9" class="ic"/><text x="122" y="161" class="id">15</text><text x="138.0" y="178" class="ik">N</text></g><g class="k-N"><rect x="166" y="148" width="44" height="40" rx="9" class="ic"/><text x="172" y="161" class="id">16</text><text x="188.0" y="178" class="ik">N</text></g><g class="k-off"><rect x="216" y="148" width="44" height="40" rx="9" class="ic"/><text x="222" y="161" class="id">17</text><text x="238.0" y="178" class="ik">OF</text></g><g class="k-off"><rect x="266" y="148" width="44" height="40" rx="9" class="ic"/><text x="272" y="161" class="id">18</text><text x="288.0" y="178" class="ik">OF</text></g><g class="k-D"><rect x="316" y="148" width="44" height="40" rx="9" class="ic"/><text x="322" y="161" class="id">19</text><text x="338.0" y="178" class="ik">D</text></g><g class="k-D"><rect x="16" y="194" width="44" height="40" rx="9" class="ic"/><text x="22" y="207" class="id">20</text><text x="38.0" y="224" class="ik">D</text></g><g class="k-E"><rect x="66" y="194" width="44" height="40" rx="9" class="ic"/><text x="72" y="207" class="id">21</text><text x="88.0" y="224" class="ik">E</text></g><g class="k-MD"><rect x="116" y="194" width="44" height="40" rx="9" class="ic"/><text x="122" y="207" class="id">22</text><text x="138.0" y="224" class="ik">MD</text></g><g class="k-MD"><rect x="166" y="194" width="44" height="40" rx="9" class="ic"/><text x="172" y="207" class="id">23</text><text x="188.0" y="224" class="ik">MD</text></g><g class="k-off"><rect x="216" y="194" width="44" height="40" rx="9" class="ic"/><text x="222" y="207" class="id">24</text><text x="238.0" y="224" class="ik">OF</text></g><g class="k-N"><rect x="266" y="194" width="44" height="40" rx="9" class="ic"/><text x="272" y="207" class="id">25</text><text x="288.0" y="224" class="ik">N</text></g><g class="k-N"><rect x="316" y="194" width="44" height="40" rx="9" class="ic"/><text x="322" y="207" class="id">26</text><text x="338.0" y="224" class="ik">N</text></g><g class="k-off"><rect x="16" y="240" width="44" height="40" rx="9" class="ic"/><text x="22" y="253" class="id">27</text><text x="38.0" y="270" class="ik">OF</text></g><g class="k-D"><rect x="66" y="240" width="44" height="40" rx="9" class="ic"/><text x="72" y="253" class="id">28</text><text x="88.0" y="270" class="ik">D</text></g><g class="k-반"><rect x="116" y="240" width="44" height="40" rx="9" class="ic"/><text x="122" y="253" class="id">29</text><text x="138.0" y="270" class="ik">반</text></g><g class="k-E"><rect x="166" y="240" width="44" height="40" rx="9" class="ic"/><text x="172" y="253" class="id">30</text><text x="188.0" y="270" class="ik">E</text></g><g class="k-E"><rect x="216" y="240" width="44" height="40" rx="9" class="ic"/><text x="222" y="253" class="id">31</text><text x="238.0" y="270" class="ik">E</text></g></svg>
+    <svg class="illu" viewBox="0 0 368 296" role="img" aria-label="근무 코드로 칠해진 한 달 달력 예시"><text x="38.0" y="44" class="iw iw-sun">일</text><text x="88.0" y="44" class="iw">월</text><text x="138.0" y="44" class="iw">화</text><text x="188.0" y="44" class="iw">수</text><text x="238.0" y="44" class="iw">목</text><text x="288.0" y="44" class="iw">금</text><text x="338.0" y="44" class="iw iw-sat">토</text><g class="k-D"><rect x="116" y="56" width="44" height="40" rx="9" class="ic"/><text x="122" y="69" class="id">1</text><text x="138.0" y="86" class="ik">D</text></g><g class="k-D"><rect x="166" y="56" width="44" height="40" rx="9" class="ic"/><text x="172" y="69" class="id">2</text><text x="188.0" y="86" class="ik">D</text></g><g class="k-E"><rect x="216" y="56" width="44" height="40" rx="9" class="ic"/><text x="222" y="69" class="id">3</text><text x="238.0" y="86" class="ik">E</text></g><g class="k-E"><rect x="266" y="56" width="44" height="40" rx="9" class="ic"/><text x="272" y="69" class="id">4</text><text x="288.0" y="86" class="ik">E</text></g><g class="k-off"><rect x="316" y="56" width="44" height="40" rx="9" class="ic"/><text x="322" y="69" class="id">5</text><text x="338.0" y="86" class="ik">OF</text></g><g class="k-N"><rect x="16" y="102" width="44" height="40" rx="9" class="ic"/><text x="22" y="115" class="id">6</text><text x="38.0" y="132" class="ik">N</text></g><g class="k-N"><rect x="66" y="102" width="44" height="40" rx="9" class="ic"/><text x="72" y="115" class="id">7</text><text x="88.0" y="132" class="ik">N</text></g><g class="k-off"><rect x="116" y="102" width="44" height="40" rx="9" class="ic"/><text x="122" y="115" class="id">8</text><text x="138.0" y="132" class="ik">OF</text></g><g class="k-D"><rect x="166" y="102" width="44" height="40" rx="9" class="ic"/><text x="172" y="115" class="id">9</text><text x="188.0" y="132" class="ik">D</text></g><g class="k-D"><rect x="216" y="102" width="44" height="40" rx="9" class="ic"/><text x="222" y="115" class="id">10</text><text x="238.0" y="132" class="ik">D</text></g><g class="k-off"><rect x="266" y="102" width="44" height="40" rx="9" class="ic"/><text x="272" y="115" class="id">11</text><text x="288.0" y="132" class="ik">연</text></g><g class="k-E"><rect x="316" y="102" width="44" height="40" rx="9" class="ic"/><text x="322" y="115" class="id">12</text><text x="338.0" y="132" class="ik">E</text></g><g class="k-E"><rect x="16" y="148" width="44" height="40" rx="9" class="ic"/><text x="22" y="161" class="id">13</text><text x="38.0" y="178" class="ik">E</text></g><g class="k-off"><rect x="66" y="148" width="44" height="40" rx="9" class="ic"/><text x="72" y="161" class="id">14</text><text x="88.0" y="178" class="ik">OF</text></g><g class="k-N"><rect x="116" y="148" width="44" height="40" rx="9" class="ic"/><text x="122" y="161" class="id">15</text><text x="138.0" y="178" class="ik">N</text></g><g class="k-N"><rect x="166" y="148" width="44" height="40" rx="9" class="ic"/><text x="172" y="161" class="id">16</text><text x="188.0" y="178" class="ik">N</text></g><g class="k-off"><rect x="216" y="148" width="44" height="40" rx="9" class="ic"/><text x="222" y="161" class="id">17</text><text x="238.0" y="178" class="ik">OF</text></g><g class="k-off"><rect x="266" y="148" width="44" height="40" rx="9" class="ic"/><text x="272" y="161" class="id">18</text><text x="288.0" y="178" class="ik">OF</text></g><g class="k-D"><rect x="316" y="148" width="44" height="40" rx="9" class="ic"/><text x="322" y="161" class="id">19</text><text x="338.0" y="178" class="ik">D</text></g><g class="k-D"><rect x="16" y="194" width="44" height="40" rx="9" class="ic"/><text x="22" y="207" class="id">20</text><text x="38.0" y="224" class="ik">D</text></g><g class="k-E"><rect x="66" y="194" width="44" height="40" rx="9" class="ic"/><text x="72" y="207" class="id">21</text><text x="88.0" y="224" class="ik">E</text></g><g class="k-MD"><rect x="116" y="194" width="44" height="40" rx="9" class="ic"/><text x="122" y="207" class="id">22</text><text x="138.0" y="224" class="ik">MD</text></g><g class="k-MD"><rect x="166" y="194" width="44" height="40" rx="9" class="ic"/><text x="172" y="207" class="id">23</text><text x="188.0" y="224" class="ik">MD</text></g><g class="k-off"><rect x="216" y="194" width="44" height="40" rx="9" class="ic"/><text x="222" y="207" class="id">24</text><text x="238.0" y="224" class="ik">OF</text></g><g class="k-N"><rect x="266" y="194" width="44" height="40" rx="9" class="ic"/><text x="272" y="207" class="id">25</text><text x="288.0" y="224" class="ik">N</text></g><g class="k-N"><rect x="316" y="194" width="44" height="40" rx="9" class="ic"/><text x="322" y="207" class="id">26</text><text x="338.0" y="224" class="ik">N</text></g><g class="k-off"><rect x="16" y="240" width="44" height="40" rx="9" class="ic"/><text x="22" y="253" class="id">27</text><text x="38.0" y="270" class="ik">OF</text></g><g class="k-D"><rect x="66" y="240" width="44" height="40" rx="9" class="ic"/><text x="72" y="253" class="id">28</text><text x="88.0" y="270" class="ik">D</text></g><g class="k-반"><rect x="116" y="240" width="44" height="40" rx="9" class="ic"/><text x="122" y="253" class="id">29</text><text x="138.0" y="270" class="ik">반</text></g><g class="k-E"><rect x="166" y="240" width="44" height="40" rx="9" class="ic"/><text x="172" y="253" class="id">30</text><text x="188.0" y="270" class="ik">E</text></g><g class="k-E"><rect x="216" y="240" width="44" height="40" rx="9" class="ic"/><text x="222" y="253" class="id">31</text><text x="238.0" y="270" class="ik">E</text></g></svg>
     <h1>근무표 캡처 한 장으로<br>내 근무 달력 만들기</h1>
     <p>엑셀 근무표를 캡처해서 올리면 근무 코드와 이름을 읽어 날짜별로 정리해 드려요.</p>
     <label class="btn pri up"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>근무표 캡처 올리기<input type="file" id="file" accept="image/*" aria-label="근무표 캡처 이미지 선택"></label>
@@ -152,6 +154,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 <style>
 #review{padding:20px 0 120px}
 .rvh h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.r-main{margin-top:12px}
 .rvh p{margin:4px 0 14px;color:var(--mut);font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
@@ -194,7 +197,8 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .g .nmb button.fix{color:var(--warn)}
 .g tbody tr:last-child td{padding-bottom:12px}
 .g td .cc{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--f);color:var(--t);font-weight:800;font-size:13px;border:2px solid transparent}
-.g td .cc.k-off{background:var(--sub)}
+.g td .cc.k-off{background:transparent;border-color:var(--line)}
+.g td .cc.k-none{background:transparent}
 .g td .cc.f{border:2px dashed var(--warn)}
 .g td .cc.empty{background:transparent;color:var(--line)}
 .g tr.x .cc,.g tr.x .nmb button{opacity:.3}
@@ -205,6 +209,7 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 </style>
 <section id="review" class="hide"><div class="wrap">
   <div class="rvh"><h2>읽은 결과 확인</h2><p>표시된 곳만 확인하고 저장하면 됩니다.</p></div>
+  <div class="rgrid"><div class="r-side">
   <div class="stats" id="rvStats"></div>
   <div class="card">
     <h3>근무표 달</h3>
@@ -216,12 +221,14 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
     <p class="desc">같은 모양끼리 묶었어요. 코드를 고치면 그 모양의 칸이 모두 바뀝니다.</p>
     <div id="clus"></div>
   </div>
+  </div><div class="r-main">
   <div class="card">
     <h3>근무자별 근무</h3>
     <p class="desc">칸이나 이름을 누르면 원본과 비교해서 고칠 수 있어요.</p>
     <div class="legend"><span><i></i>확인이 필요한 칸</span><span><b style="color:var(--warn)">이름</b>자동으로 고친 이름</span></div>
     <div class="gwrap" id="gridBox"></div>
   </div>
+  </div></div>
 </div>
 <div class="dock"><div class="wrap">
   <select id="rvMe" class="field" aria-label="내 이름"></select>
@@ -245,11 +252,11 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .cal .h{text-align:center;font-size:13px;font-weight:600;color:var(--mut);padding-bottom:4px}
 .cal .h.sun{color:var(--sun)}.cal .h.sat{color:var(--sat)}
 .d{aspect-ratio:1/1.15;border-radius:12px;background:var(--f);color:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid transparent;text-align:center;padding:0}
-.d.k-off{background:var(--bg);border-color:var(--line)}
+.d.k-off,.d.k-none{background:var(--bg);border-color:var(--line)}
 .d .n{display:grid;place-items:center;min-width:22px;height:20px;font-size:12px;font-weight:600;color:var(--mut);line-height:1;border-radius:99px}
-.d.k-off .n{color:var(--mut)}
+.d.k-off .n,.d.k-none .n{color:var(--mut)}
 .d .cd{font-weight:800;font-size:clamp(14px,4.2vw,18px);line-height:1.1;letter-spacing:-.02em;min-height:1.1em}
-.d.k-off .cd{font-weight:600;font-size:13px}
+.d.k-off .cd{font-weight:700;font-size:14px}
 .d.sun .n{color:var(--sun)}.d.sat .n{color:var(--sat)}
 .d.today .n{background:var(--pt);color:var(--pt-ink)}
 .d.sel{border-color:var(--pt)}
@@ -257,28 +264,39 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .calh h3{margin:0}
 .calh span{font-size:13px;color:var(--mut)}
-.acts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.mgrid{display:grid;gap:12px}
+.mgrid>.card{margin:0}
+.acts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pc-only{display:none!important}
+.deth{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.deth h3{margin:0;font-size:19px}
+#detF{margin-top:14px}#detF a{width:100%;text-decoration:none}
 .acts2 .btn{white-space:nowrap;padding:0 10px;font-size:15px}
 .note2{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 </style>
-<section id="main" class="hide"><div class="wrap">
-  <div class="card">
+<section id="main" class="hide"><div class="wrap mgrid">
+  <div class="card a-who">
     <div class="who"><div class="av" id="meAv">?</div><div><label for="meSel">누구의 근무를 볼까요?</label><select id="meSel" class="field"></select></div></div>
     <div class="sum" id="meSum"></div>
   </div>
-  <div class="card">
+  <div class="card a-cal">
     <div class="calh"><h3 id="calT"></h3><span>날짜를 누르면 그날 근무 현황</span></div>
     <div class="cal" id="cal"></div>
   </div>
-  <div class="card hide" id="todayCard">
+  <div class="card a-today hide" id="todayCard">
     <div class="calh"><h3 id="todayT"></h3><button class="btn ghost" id="todayMore" style="min-height:36px;padding:0 6px;font-size:14px">크게 보기</button></div>
     <div id="todayB"></div>
   </div>
-  <div class="acts2">
+  <div class="a-acts"><div class="acts2">
     <button class="btn pri" id="icsBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M12 13v5m-2.5-2.5L12 18l2.5-2.5"/></svg>캘린더에 넣기</button>
     <button class="btn" id="setBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>근무 시간 설정</button>
+    <button class="btn pc-only" id="newBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>새 근무표 올리기</button>
   </div>
-  <p class="note2">이 근무표는 이 폰의 브라우저에만 저장됩니다.</p>
+  <p class="note2">이 근무표는 이 기기의 브라우저에만 저장됩니다.</p></div>
+  <aside class="card a-det pc-only" id="detCard" aria-live="polite">
+    <div class="deth"><h3 id="detT"></h3><div><button class="ib" id="detPrev" aria-label="전날"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="ib" id="detNext" aria-label="다음 날"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+    <div id="detB"></div><div id="detF"></div>
+  </aside>
 </div></section>
 
 <!-- 아래에서 올라오는 시트 -->
@@ -301,7 +319,7 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .mine .big{display:grid;place-items:center;min-width:56px;height:56px;padding:0 8px;border-radius:14px;background:var(--bg);font-size:22px;font-weight:800}
 .mine b{display:block;font-size:18px;color:var(--ink)}
 .mine span{font-size:14px;color:var(--ink);opacity:.75}
-.mine.k-off{background:var(--sub)}
+.mine.k-off,.mine.k-none{background:var(--sub)}
 .mates{margin-top:12px}
 .ppl{display:flex;flex-wrap:wrap;gap:6px}
 .p{display:inline-flex;align-items:center;gap:6px;min-height:34px;border:1px solid var(--line);border-radius:99px;padding:0 12px;font-size:15px;background:var(--bg)}
@@ -349,7 +367,7 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .cmp .now .code{font-size:22px;height:48px;min-width:64px;border-radius:12px}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .opts button{min-height:52px;border-radius:12px;background:var(--f);color:var(--t);font-weight:800;font-size:16px;border:2px solid transparent}
-.opts button.k-off{background:var(--sub)}
+.opts button.k-off,.opts button.k-none{background:var(--sub)}
 .opts button.on{border-color:var(--pt)}
 .own{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 /* 메뉴 */
@@ -376,6 +394,52 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
   <div class="sh-f" id="shF"></div>
 </div></div>
 
+<style>
+/* ===== PC(넓은 화면) ===== */
+@media (min-width:1024px){
+  .wrap{max-width:1280px;padding:0 28px}
+  #start .wrap{max-width:1080px}
+  /* 처음 화면 */
+  #start{padding:48px 0 60px}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:48px;align-items:center;text-align:left;padding:40px 44px}
+  .hero .illu{grid-column:2;grid-row:1/span 5;max-width:none;margin:0}
+  .hero h1{grid-column:1;font-size:40px;margin-top:0}
+  .hero p{grid-column:1;margin-left:0}
+  .hero .up,.hero .hint,.hero #installBtn{grid-column:1}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  /* 메인: 왼쪽 메뉴 + 가운데 달력 + 오른쪽 상세 */
+  #main{padding:24px 0 48px}
+  .mgrid{grid-template-columns:290px minmax(0,1fr) 360px;grid-template-rows:auto 1fr;grid-template-areas:"who cal det" "acts cal det";gap:20px;align-items:start}
+  .a-who{grid-area:who}.a-cal{grid-area:cal}.a-acts{grid-area:acts}
+  .a-det{grid-area:det;position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
+  .a-today{display:none!important}
+  .mgrid .pc-only{display:block!important}
+  #newBtn{display:inline-flex!important}
+  .acts2{grid-template-columns:1fr}
+  .acts2 .btn{justify-content:flex-start;padding:0 16px}
+  .note2{text-align:left;margin-top:12px}
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cal{gap:8px}
+  .d{aspect-ratio:auto;min-height:88px;border-radius:14px;cursor:pointer}
+  .d:hover{border-color:var(--pt)}
+  .d .n{font-size:13px}
+  .d .cd{font-size:22px}
+  .d.k-off .cd{font-size:17px}
+  .calh{margin-bottom:16px}.calh h3{font-size:20px}
+  /* 확인 화면: 왼쪽 확인 + 오른쪽 표 */
+  #review{padding:28px 0 110px}
+  .rgrid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+  .r-side{position:sticky;top:84px;max-height:calc(100vh - 200px);overflow:auto;padding-right:2px}
+  .r-main{margin-top:0}
+  .dock .wrap{grid-template-columns:320px auto auto;justify-content:end}
+  /* 팝업: 가운데 창 */
+  .sheet{align-items:center;padding:24px}
+  .sheet>.box{border-radius:24px;max-width:580px;max-height:86vh}
+  .sh-h::before{display:none}
+  .sh-h h3{margin-top:8px}
+  .sh-f{padding-bottom:16px}
+}
+</style>
 <input type="file" id="fileM" accept="image/*" aria-label="새 근무표 캡처 선택" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px">
 <script src="tess/tesseract.min.js" defer></script>
 <script>
@@ -388,7 +452,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v3';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v4';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -425,14 +489,13 @@ const exList = () => S.settings.exclude.split(/[,/;]/).map(norm).filter(Boolean)
 const isExcluded = code => exList().includes(norm(code));
 const shiftOf = code => S.settings.shifts.find(x => norm(x.code) === norm(code));
 const titleOf = code => { const d = shiftOf(code); return d && d.title.trim() ? d.title.trim() : code; };
-const OFFS = ['OF', 'OFF', '휴', '휴무', 'O'];
-function kc(code) {      // 화면 색: 휴무 코드만 회색, 나머지는 근무 색
-  if (!code) return 'k-off';
+const OFFS = ['OF', 'OFF', '휴', '휴무', 'O', '연', '연차'];
+function kc(code) {      // 화면 색: 쉬는 날(OF·연차)은 빨간 글자, 나머지는 근무 색
+  if (!code) return 'k-none';
   const n = norm(code);
   if (OFFS.includes(n)) return 'k-off';
   if (['D', 'E', 'N', 'MD'].includes(n)) return 'k-' + n;
   if (n === '반' || n === '반차') return 'k-반';
-  if (n === '연' || n === '연차') return 'k-연';
   return 'k-etc';
 }
 const chip = code => code ? `<span class="code ${kc(code)}">${esc(code)}</span>` : '';
@@ -1107,9 +1170,9 @@ function openCellSheet(ri, d) {
   const codes = [...new Set([...A.clusters.filter(k => k.ok).map(k => k.code).filter(Boolean), 'D', 'E', 'N', 'MD', 'OF', '연', '반'])];
   openSheet({
     title: `${r.name} · ${m}월 ${d + 1}일 (${WD[new Date(y, m - 1, d + 1).getDay()]})`,
-    body: `<div class="cmp"><div><img src="${cropURL(c.x0, r.y0, c.x1, r.y1, 64)}" alt="원본 칸">캡처 원본</div><div><span class="now">${cur ? chip(cur) : '<span class="code k-off">빈칸</span>'}</span>지금 읽은 값</div></div>
+    body: `<div class="cmp"><div><img src="${cropURL(c.x0, r.y0, c.x1, r.y1, 64)}" alt="원본 칸">캡처 원본</div><div><span class="now">${cur ? chip(cur) : '<span class="code k-none">빈칸</span>'}</span>지금 읽은 값</div></div>
       <div class="sec">코드 고르기</div>
-      <div class="opts">${codes.map(x => `<button data-set="${esc(x)}" class="${kc(x)}${x === cur ? ' on' : ''}">${esc(x)}</button>`).join('')}<button data-set="" class="k-off${!cur ? ' on' : ''}">빈칸</button></div>
+      <div class="opts">${codes.map(x => `<button data-set="${esc(x)}" class="${kc(x)}${x === cur ? ' on' : ''}">${esc(x)}</button>`).join('')}<button data-set="" class="k-none${!cur ? ' on' : ''}">빈칸</button></div>
       <div class="own"><input class="field" type="text" id="ownCode" placeholder="목록에 없으면 직접 입력" aria-label="직접 입력"><button class="btn pri" id="ownOk">적용</button></div>`,
   });
   const apply = v => { c.ov = v; closeSheet(); renderGrid(); };
@@ -1147,6 +1210,11 @@ $('#rvSave').addEventListener('click', () => {
 
 /* ================= 메인 달력 ================= */
 function curMonth() { return S.months[S.cur]; }
+const PC = window.matchMedia('(min-width:1024px)');
+const isPC = () => PC.matches;
+let selDay = 0;
+function defaultDay(M) { const t = new Date(); return t.getFullYear() === M.y && t.getMonth() + 1 === M.m ? t.getDate() : 1; }
+PC.addEventListener('change', () => { if (curMonth() && !$('#main').classList.contains('hide')) renderMain(); });
 function openMain() {
   const keys = Object.keys(S.months).sort();
   if (!keys.length) { show('start'); return; }
@@ -1161,6 +1229,8 @@ function renderMain() {
   $('#meSel').innerHTML = `<option value="">이름을 고르세요</option>` + M.people.map(p => `<option ${p.name === S.me ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   $('#meAv').textContent = S.me ? [...S.me][0] : '?';
   $('#calT').textContent = `${M.m}월 근무`;
+  if (!selDay || selDay > dim(M.y, M.m) || renderMain.last !== S.cur) selDay = defaultDay(M);
+  renderMain.last = S.cur;
   renderCal();
 }
 $('#mPrev').addEventListener('click', () => { const k = Object.keys(S.months).sort(), i = k.indexOf(S.cur); if (i > 0) { S.cur = k[i - 1]; save(); renderMain(); } });
@@ -1182,10 +1252,11 @@ function renderCal() {
     const w = new Date(M.y, M.m - 1, d).getDay();
     const today = t.getFullYear() === M.y && t.getMonth() + 1 === M.m && t.getDate() === d;
     const code = me ? me.codes[d] || '' : '';
-    h += `<button class="d ${kc(code)}${today ? ' today' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-day="${d}" aria-label="${M.m}월 ${d}일 ${esc(code)}"><span class="n">${d}</span><span class="cd">${esc(code)}</span></button>`;
+    h += `<button class="d ${kc(code)}${today ? ' today' : ''}${isPC() && d === selDay ? ' sel' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-day="${d}" aria-label="${M.m}월 ${d}일 ${esc(code)}"><span class="n">${d}</span><span class="cd">${esc(code)}</span></button>`;
   }
   $('#cal').innerHTML = h;
   renderToday();
+  renderDetail();
   // 요약
   if (me) {
     const cnt = {}; let off = 0;
@@ -1195,7 +1266,22 @@ function renderCal() {
     $('#meSum').innerHTML = tiles.join('');
   } else $('#meSum').innerHTML = `<div class="k-etc" style="grid-column:1/-1"><span>이름을 고르면 내 근무가 달력에 색으로 표시됩니다.</span></div>`;
 }
-$('#cal').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) openDay(+b.dataset.day); });
+$('#cal').addEventListener('click', e => {
+  const b = e.target.closest('[data-day]'); if (!b) return;
+  if (isPC()) { selDay = +b.dataset.day; renderCal(); } else openDay(+b.dataset.day);
+});
+function renderDetail() {
+  if (!isPC()) return;
+  const M = curMonth(), n = dim(M.y, M.m), d = selDay;
+  const {body, me, myCode, dt} = dayBody(M, d);
+  $('#detT').textContent = `${M.m}월 ${d}일 ${WD[dt.getDay()]}요일`;
+  $('#detB').innerHTML = body;
+  $('#detF').innerHTML = me && myCode && !isExcluded(myCode) ? `<a class="btn" href="${esc(gcalLink(M, me, d))}" target="_blank" rel="noopener">${IC.cal}구글 캘린더에 이 날 추가</a>` : '';
+  $('#detPrev').disabled = d <= 1; $('#detNext').disabled = d >= n;
+}
+$('#detPrev').addEventListener('click', () => { if (selDay > 1) { selDay--; renderCal(); } });
+$('#detNext').addEventListener('click', () => { const M = curMonth(); if (selDay < dim(M.y, M.m)) { selDay++; renderCal(); } });
+$('#newBtn').addEventListener('click', () => $('#fileM').click());
 
 /* 오늘 근무 현황: 달력 아래에 항상 표시 (오늘이 든 달의 근무표가 있을 때) */
 function todayKey() { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; }
@@ -1225,7 +1311,7 @@ function dayBody(M, d) {
       const mates = g[myCode].filter(p => p.name !== me.name);
       body += `<div class="mine ${kc(myCode)}"><span class="big">${esc(myCode)}</span><div><b>${esc(titleOf(myCode))}</b><span>${esc(tm)}</span></div></div>`
         + `<div class="sec">같이 근무하는 사람 ${mates.length}명</div><div class="ppl">${mates.length ? mates.map(person).join('') : '<span class="p mute">혼자 근무</span>'}</div>`;
-    } else body += `<div class="mine k-off"><span class="big">${myCode ? esc(myCode) : '–'}</span><div><b>쉬는 날</b><span>${esc(me.name)}님은 이날 근무가 없어요</span></div></div>`;
+    } else body += `<div class="mine ${myCode ? kc(myCode) : 'k-none'}"><span class="big">${myCode ? esc(myCode) : '–'}</span><div><b>쉬는 날</b><span>${esc(me.name)}님은 이날 근무가 없어요</span></div></div>`;
   }
   body += `<div class="sec">그날 전체 근무</div>`;
   body += work.length ? `<div class="rows">${work.map(c => `<div class="row${c === myCode ? ' me' : ''}">${chip(c)}<div class="ppl">${g[c].map(person).join('')}</div></div>`).join('')}</div>` : '<p class="muted">근무 기록이 없습니다.</p>';
