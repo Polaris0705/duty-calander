@@ -20,4 +20,4 @@ GitHub Pages: `https://polaris0705.github.io/duty-calendar/`
 | `sw.js` | 오프라인용 서비스 워커 (화면은 새 버전 우선, 인식 엔진은 저장본 우선) |
 | `tess/` | 글자 인식 엔진 [Tesseract.js](https://github.com/naptha/tesseract.js) 5.1.1 (Apache-2.0)와 한국어·영어 학습 데이터 (base64 텍스트) |
 
-화면을 고친 뒤 배포할 때는 `sw.js`의 `VER` 값을 올려야 설치된 앱에도 새 버전이 확실히 반영됩니다.
+화면을 고친 뒤 배포할 때는 `sw.js`의 `VER`와 `index.html`의 `APP_VER`를 같이 올리세요 (예: v3 → v4). 그러면 앱을 쓰는 사람 화면 위쪽에 "새 버전이 있어요 · 업데이트" 알림이 뜹니다. 글자 인식 엔진을 바꿀 때만 `ENGINE_VER`를 올립니다.

@@ -359,6 +359,15 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .menu button .ch{color:var(--mut)}
 .menu button.danger{color:var(--warn)}
 .sw{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600}
+/* 새 버전 알림 */
+#upd{position:fixed;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;width:min(92vw,420px);display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px 14px;box-shadow:0 10px 30px rgb(0 0 0/.18);animation:drop .25s ease-out}
+#upd .ico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pt-soft);color:var(--pt)}
+#upd b{display:block;font-size:15px}
+#upd span{display:block;font-size:13px;color:var(--mut)}
+#upd .go{min-height:40px;padding:0 14px;font-size:15px}
+#upd .later{grid-column:1/-1;justify-self:end;font-size:13px;color:var(--mut);min-height:28px;margin-top:-6px}
+@keyframes drop{from{transform:translate(-50%,-14px);opacity:0}}
+.ver{margin:12px 2px 0;font-size:12px;color:var(--mut);text-align:center}
 .sw input{width:22px;height:22px;accent-color:var(--pt)}
 </style>
 <div id="sheet" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box">
@@ -379,6 +388,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
+const APP_VER = 'v3';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -1374,7 +1384,8 @@ $('#menuBtn').addEventListener('click', () => {
       <button id="mNew">${IC.up}새 근무표 캡처 올리기<span class="ch">${IC.r}</span></button>
       <button id="mSet">${IC.clock}근무 시간 설정<span class="ch">${IC.r}</span></button>
       ${installEvt ? `<button id="mInst">${IC.up}홈 화면에 앱으로 설치<span class="ch">${IC.r}</span></button>` : ''}
-      <button id="mDel" class="danger">${IC.trash}${M ? `${M.m}월 근무표 지우기` : '근무표 지우기'}<span class="ch">${IC.r}</span></button></div>`,
+      <button id="mDel" class="danger">${IC.trash}${M ? `${M.m}월 근무표 지우기` : '근무표 지우기'}<span class="ch">${IC.r}</span></button></div>
+      <p class="ver">버전 ${APP_VER}</p>`,
   });
   $('#mNew').onclick = () => { closeSheet(); $('#fileM').click(); };
   $('#mSet').onclick = () => { closeSheet(); openSettings(); };
@@ -1421,8 +1432,28 @@ async function doInstall() {
   installEvt = null; $('#installBtn').classList.add('hide');
 }
 $('#installBtn').addEventListener('click', doInstall);
+/* ================= 새 버전 알림 ================= */
+// 앱으로 돌아올 때마다 새 버전을 확인하고, 새 버전이 준비되면 위쪽에 '업데이트' 알림을 띄움
+function showUpdate() {
+  if ($('#upd')) return;
+  const el = document.createElement('div');
+  el.id = 'upd'; el.setAttribute('role', 'alert');
+  el.innerHTML = `<span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></span>
+    <div><b>새 버전이 있어요</b><span>누르면 바로 적용돼요</span></div>
+    <button class="btn pri go" id="updGo">업데이트</button>
+    <button class="later" id="updLater">나중에</button>`;
+  document.body.appendChild(el);
+  $('#updGo').onclick = () => location.reload();
+  $('#updLater').onclick = () => el.remove();
+}
 if (!window.claude && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  const had = !!navigator.serviceWorker.controller;   // 처음 설치할 때는 알리지 않음
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) showUpdate(); });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {});
 }
 
 openMain();
