@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 근무표</title>
+<meta name="claude:search" content="병동 근무표 캡처 이미지를 올리면 폰 안에서 글자를 인식해 개인별 근무 달력으로 정리하는 도구입니다. 내 이름을 고르면 근무 코드 색으로 칠해진 한 달 달력과, 날짜를 눌렀을 때 그날 함께 근무하는 사람과 전체 근무 현황을 볼 수 있고 폰 캘린더용 .ics 파일로 내보낼 수 있습니다. 교대근무 앱, 듀티표, 근무 스케줄러와 비슷합니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 근무표">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--sub:light-dark(#f4f5f7,#171a20);--card:light-dark(#fff,#15181e);--line:light-dark(#e7e9ee,#272b33);--ink:light-dark(#121418,#eef0f3);--mut:light-dark(#6b7280,#9aa1ac);--pt:light-dark(#3b5bfd,#8ea2ff);--pt-ink:light-dark(#fff,#0f1115);--pt-soft:light-dark(#eef1ff,#1d2240);--warn:light-dark(#e8553a,#ff8a70);--warn-soft:light-dark(#fff1ed,#3a1d17);--ok:light-dark(#1f9d55,#6fd49a);--ok-soft:light-dark(#eaf8f0,#15291e);--sun:light-dark(#e5484d,#ff8b8e);--sat:light-dark(#3b6ef5,#8fb0ff);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sub);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pt);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.muted{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;font-weight:700;font-size:16px;background:var(--sub);color:var(--ink);border:1px solid var(--line)}
+.btn.pri{background:var(--pt);color:var(--pt-ink);border-color:var(--pt)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+.btn.danger{color:var(--warn)}
+.btn.block{width:100%}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}
+.ib:hover{background:var(--sub)}
+.field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card + .card{margin-top:12px}
+.card h3{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card .desc{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+/* 근무 코드 색 */
+.k-D{--f:light-dark(#e2eeff,#1b2b48);--t:light-dark(#1d5fd6,#9cc2ff)}
+.k-E{--f:light-dark(#ffefd8,#3b2a12);--t:light-dark(#c06400,#ffc27a)}
+.k-N{--f:light-dark(#ebe5ff,#272150);--t:light-dark(#5a3fd0,#c4b5ff)}
+.k-MD{--f:light-dark(#daf4ec,#11382f);--t:light-dark(#0d7a61,#84e0c6)}
+.k-반{--f:light-dark(#edf7d4,#25300f);--t:light-dark(#567a00,#c3e57a)}
+.k-연{--f:light-dark(#fff4bf,#3a3210);--t:light-dark(#8a6b00,#f2dc78)}
+.k-etc{--f:light-dark(#eef0f3,#22262e);--t:var(--ink)}
+.k-off{--f:transparent;--t:var(--mut)}
+.code{display:inline-grid;place-items:center;min-width:36px;height:28px;padding:0 8px;border-radius:8px;background:var(--f);color:var(--t);font-weight:800;font-size:14px;letter-spacing:-.01em}
+.k-off.code{background:var(--sub)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+@media(max-width:520px){body.on-main #brandT{display:none}}
+.logo{display:grid;grid-template-columns:repeat(2,9px);gap:3px}
+.logo i{width:9px;height:9px;border-radius:3px;background:var(--pt)}
+.logo i:nth-child(2){background:light-dark(#ffb547,#c98a2c)}.logo i:nth-child(3){background:light-dark(#8b74ff,#6a59c9)}.logo i:nth-child(4){background:light-dark(#2dc2a0,#1f8f77)}
+.mnav{display:flex;align-items:center;gap:2px}
+.mnav b{font-size:17px;min-width:108px;text-align:center}
+.mnav .ib:disabled{opacity:.25;cursor:default}
+.bar .end{justify-self:end}
+</style>
+<header class="bar"><div class="wrap bar-in">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="brandT">내 근무표</span></div>
+  <div class="mnav hide" id="mnav">
+    <button class="ib" id="mPrev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <b id="mLabel"></b>
+    <button class="ib" id="mNext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+  <button class="ib end hide" id="menuBtn" aria-label="메뉴"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+</div></header>
+
+<!-- 처음 화면 -->
+<style>
+#start{padding:20px 0 40px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 20px 24px;text-align:center}
+.illu{width:100%;max-width:400px;height:auto;margin:0 auto 6px;display:block}
+.illu .iw{font:600 12px Pretendard,sans-serif;fill:var(--mut);text-anchor:middle}
+.illu .iw-sun{fill:var(--sun)}.illu .iw-sat{fill:var(--sat)}
+.illu .ic{fill:var(--f);stroke:var(--line);stroke-width:1}
+.illu .k-off .ic{fill:var(--bg)}
+.illu .id{font:600 9px Pretendard,sans-serif;fill:var(--mut)}
+.illu .ik{font:800 13px Pretendard,sans-serif;fill:var(--t);text-anchor:middle}
+.hero h1{font-size:clamp(26px,6.4vw,34px);line-height:1.2;letter-spacing:-.03em;margin:14px 0 8px}
+.hero p{margin:0 auto 20px;max-width:30em;color:var(--mut)}
+.up{position:relative;display:flex;width:100%;min-height:58px;font-size:17px}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.hero .hint{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.hero.on{outline:3px dashed var(--pt);outline-offset:-8px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.steps .n{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pt-soft);color:var(--pt);font-weight:800}
+.steps b{display:block;font-size:15px}
+.steps span{display:block;font-size:14px;color:var(--mut)}
+.lock{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:13px;color:var(--mut)}
+.lock svg{width:16px;height:16px}
+</style>
+<section id="start" class="hide"><div class="wrap">
+  <div class="hero" id="drop">
+    <svg class="illu" viewBox="0 0 368 296" role="img" aria-label="근무 코드로 칠해진 한 달 달력 예시"><text x="38.0" y="44" class="iw iw-sun">일</text><text x="88.0" y="44" class="iw">월</text><text x="138.0" y="44" class="iw">화</text><text x="188.0" y="44" class="iw">수</text><text x="238.0" y="44" class="iw">목</text><text x="288.0" y="44" class="iw">금</text><text x="338.0" y="44" class="iw iw-sat">토</text><g class="k-D"><rect x="116" y="56" width="44" height="40" rx="9" class="ic"/><text x="122" y="69" class="id">1</text><text x="138.0" y="86" class="ik">D</text></g><g class="k-D"><rect x="166" y="56" width="44" height="40" rx="9" class="ic"/><text x="172" y="69" class="id">2</text><text x="188.0" y="86" class="ik">D</text></g><g class="k-E"><rect x="216" y="56" width="44" height="40" rx="9" class="ic"/><text x="222" y="69" class="id">3</text><text x="238.0" y="86" class="ik">E</text></g><g class="k-E"><rect x="266" y="56" width="44" height="40" rx="9" class="ic"/><text x="272" y="69" class="id">4</text><text x="288.0" y="86" class="ik">E</text></g><g class="k-off"><rect x="316" y="56" width="44" height="40" rx="9" class="ic"/><text x="322" y="69" class="id">5</text><text x="338.0" y="86" class="ik">OF</text></g><g class="k-N"><rect x="16" y="102" width="44" height="40" rx="9" class="ic"/><text x="22" y="115" class="id">6</text><text x="38.0" y="132" class="ik">N</text></g><g class="k-N"><rect x="66" y="102" width="44" height="40" rx="9" class="ic"/><text x="72" y="115" class="id">7</text><text x="88.0" y="132" class="ik">N</text></g><g class="k-off"><rect x="116" y="102" width="44" height="40" rx="9" class="ic"/><text x="122" y="115" class="id">8</text><text x="138.0" y="132" class="ik">OF</text></g><g class="k-D"><rect x="166" y="102" width="44" height="40" rx="9" class="ic"/><text x="172" y="115" class="id">9</text><text x="188.0" y="132" class="ik">D</text></g><g class="k-D"><rect x="216" y="102" width="44" height="40" rx="9" class="ic"/><text x="222" y="115" class="id">10</text><text x="238.0" y="132" class="ik">D</text></g><g class="k-연"><rect x="266" y="102" width="44" height="40" rx="9" class="ic"/><text x="272" y="115" class="id">11</text><text x="288.0" y="132" class="ik">연</text></g><g class="k-E"><rect x="316" y="102" width="44" height="40" rx="9" class="ic"/><text x="322" y="115" class="id">12</text><text x="338.0" y="132" class="ik">E</text></g><g class="k-E"><rect x="16" y="148" width="44" height="40" rx="9" class="ic"/><text x="22" y="161" class="id">13</text><text x="38.0" y="178" class="ik">E</text></g><g class="k-off"><rect x="66" y="148" width="44" height="40" rx="9" class="ic"/><text x="72" y="161" class="id">14</text><text x="88.0" y="178" class="ik">OF</text></g><g class="k-N"><rect x="116" y="148" width="44" height="40" rx="9" class="ic"/><text x="122" y="161" class="id">15</text><text x="138.0" y="178" class="ik">N</text></g><g class="k-N"><rect x="166" y="148" width="44" height="40" rx="9" class="ic"/><text x="172" y="161" class="id">16</text><text x="188.0" y="178" class="ik">N</text></g><g class="k-off"><rect x="216" y="148" width="44" height="40" rx="9" class="ic"/><text x="222" y="161" class="id">17</text><text x="238.0" y="178" class="ik">OF</text></g><g class="k-off"><rect x="266" y="148" width="44" height="40" rx="9" class="ic"/><text x="272" y="161" class="id">18</text><text x="288.0" y="178" class="ik">OF</text></g><g class="k-D"><rect x="316" y="148" width="44" height="40" rx="9" class="ic"/><text x="322" y="161" class="id">19</text><text x="338.0" y="178" class="ik">D</text></g><g class="k-D"><rect x="16" y="194" width="44" height="40" rx="9" class="ic"/><text x="22" y="207" class="id">20</text><text x="38.0" y="224" class="ik">D</text></g><g class="k-E"><rect x="66" y="194" width="44" height="40" rx="9" class="ic"/><text x="72" y="207" class="id">21</text><text x="88.0" y="224" class="ik">E</text></g><g class="k-MD"><rect x="116" y="194" width="44" height="40" rx="9" class="ic"/><text x="122" y="207" class="id">22</text><text x="138.0" y="224" class="ik">MD</text></g><g class="k-MD"><rect x="166" y="194" width="44" height="40" rx="9" class="ic"/><text x="172" y="207" class="id">23</text><text x="188.0" y="224" class="ik">MD</text></g><g class="k-off"><rect x="216" y="194" width="44" height="40" rx="9" class="ic"/><text x="222" y="207" class="id">24</text><text x="238.0" y="224" class="ik">OF</text></g><g class="k-N"><rect x="266" y="194" width="44" height="40" rx="9" class="ic"/><text x="272" y="207" class="id">25</text><text x="288.0" y="224" class="ik">N</text></g><g class="k-N"><rect x="316" y="194" width="44" height="40" rx="9" class="ic"/><text x="322" y="207" class="id">26</text><text x="338.0" y="224" class="ik">N</text></g><g class="k-off"><rect x="16" y="240" width="44" height="40" rx="9" class="ic"/><text x="22" y="253" class="id">27</text><text x="38.0" y="270" class="ik">OF</text></g><g class="k-D"><rect x="66" y="240" width="44" height="40" rx="9" class="ic"/><text x="72" y="253" class="id">28</text><text x="88.0" y="270" class="ik">D</text></g><g class="k-반"><rect x="116" y="240" width="44" height="40" rx="9" class="ic"/><text x="122" y="253" class="id">29</text><text x="138.0" y="270" class="ik">반</text></g><g class="k-E"><rect x="166" y="240" width="44" height="40" rx="9" class="ic"/><text x="172" y="253" class="id">30</text><text x="188.0" y="270" class="ik">E</text></g><g class="k-E"><rect x="216" y="240" width="44" height="40" rx="9" class="ic"/><text x="222" y="253" class="id">31</text><text x="238.0" y="270" class="ik">E</text></g></svg>
+    <h1>근무표 캡처 한 장으로<br>내 근무 달력 만들기</h1>
+    <p>엑셀 근무표를 캡처해서 올리면 근무 코드와 이름을 읽어 날짜별로 정리해 드려요.</p>
+    <label class="btn pri up"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>근무표 캡처 올리기<input type="file" id="file" accept="image/*" aria-label="근무표 캡처 이미지 선택"></label>
+    <p class="hint">PC에서는 이미지를 이 칸에 끌어다 놓거나 붙여넣어도 됩니다.</p>
+    <button class="btn block hide" id="installBtn" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg>홈 화면에 앱으로 설치</button>
+  </div>
+  <ol class="steps">
+    <li><span class="n">1</span><div><b>캡처 올리기</b><span>근무자 이름부터 31일까지 표 전체가 보이게</span></div></li>
+    <li><span class="n">2</span><div><b>읽은 결과 확인</b><span>확실하지 않은 칸만 눌러서 고치기</span></div></li>
+    <li><span class="n">3</span><div><b>내 이름 고르기</b><span>내 근무 달력과 그날 같이 일하는 사람 보기</span></div></li>
+  </ol>
+  <div class="lock"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>사진과 근무표는 이 폰 밖으로 나가지 않습니다</div>
+</div></section>
+
+<!-- 진행 -->
+<style>
+#prog{padding:28px 0}
+#prog .card{padding:24px 20px}
+#prog h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.bar2{height:8px;border-radius:99px;background:var(--sub);overflow:hidden;margin:16px 0 8px}
+.bar2 i{display:block;height:100%;width:0;background:var(--pt);border-radius:99px;transition:width .25s}
+#progS{font-size:14px;color:var(--mut);min-height:21px}
+.plist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:4px}
+.plist li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;min-height:40px;color:var(--mut)}
+.plist .dot{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line)}
+.plist li.now{color:var(--ink);font-weight:700}
+.plist li.now .dot{border-color:var(--pt);border-top-color:transparent;animation:spin .8s linear infinite}
+.plist li.done{color:var(--ink)}
+.plist li.done .dot{background:var(--pt);border-color:var(--pt);color:var(--pt-ink)}
+.plist li.done .dot::after{content:"";width:9px;height:5px;border:2px solid currentColor;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<section id="prog" class="hide"><div class="wrap"><div class="card">
+  <h2 id="progT">근무표 읽는 중</h2>
+  <div class="bar2"><i id="progBar"></i></div>
+  <div id="progS"></div>
+  <ol class="plist" id="plist"></ol>
+</div></div></section>
+
+<!-- 확인·수정 -->
+<style>
+#review{padding:20px 0 120px}
+.rvh h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.rvh p{margin:4px 0 14px;color:var(--mut);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.warn b{color:var(--warn)}
+.ym{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+#rvMsg{margin-top:10px;display:grid;gap:8px}
+.msg{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;border-radius:12px;padding:12px 14px;font-size:14px}
+.msg svg{width:20px;height:20px}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}
+.msg.warn{background:var(--warn-soft);color:var(--warn)}
+.cls{display:grid;margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.clr{display:grid;grid-template-columns:72px 20px 96px minmax(0,1fr);align-items:center;gap:10px;padding:10px 12px;background:var(--card)}
+.clr + .clr{border-top:1px solid var(--line)}
+.clr .thumb{height:44px;width:72px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.clr .thumb img{max-height:40px;max-width:68px}
+.clr .arr{color:var(--mut)}
+.clr input{height:44px;min-height:44px;text-align:center;font-weight:800}
+.clr.bad input{border-color:var(--warn);border-width:2px}
+.clr .cnt{justify-self:end;font-size:14px;color:var(--mut);white-space:nowrap}
+details.more{margin-top:12px}
+details.more summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mut);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"펼치기";font-weight:500}
+details.more[open] summary::after{content:"접기"}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:5px;border:2px dashed var(--warn)}
+.gwrap{margin:14px -18px -18px;overflow-x:auto;border-top:1px solid var(--line)}
+table.g{border-collapse:separate;border-spacing:0;font-size:13px}
+.g th,.g td{padding:3px 2px;text-align:center}
+.g thead th{position:sticky;top:0;background:var(--card);z-index:2;font-weight:600;color:var(--mut);padding-top:10px;padding-bottom:6px;line-height:1.25}
+.g thead th.sun{color:var(--sun)}.g thead th.sat{color:var(--sat)}
+.g th.nm,.g td.nm{position:sticky;left:0;z-index:3;background:var(--card);text-align:start;padding-left:12px;padding-right:6px;border-right:1px solid var(--line)}
+.g td.nm{z-index:1}
+.g .nmb{display:grid;grid-template-columns:20px 58px;align-items:center;gap:6px}
+.g .nmb input{width:20px;height:20px;accent-color:var(--pt);margin:0}
+.g .nmb button{height:36px;text-align:start;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px dashed var(--line)}
+.g .nmb button.fix{color:var(--warn)}
+.g tbody tr:last-child td{padding-bottom:12px}
+.g td .cc{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--f);color:var(--t);font-weight:800;font-size:13px;border:2px solid transparent}
+.g td .cc.k-off{background:var(--sub)}
+.g td .cc.f{border:2px dashed var(--warn)}
+.g td .cc.empty{background:transparent;color:var(--line)}
+.g tr.x .cc,.g tr.x .nmb button{opacity:.3}
+.g td:nth-child(2),.g th:nth-child(2){padding-left:8px}
+.g td:last-child,.g th:last-child{padding-right:14px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.dock .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+</style>
+<section id="review" class="hide"><div class="wrap">
+  <div class="rvh"><h2>읽은 결과 확인</h2><p>표시된 곳만 확인하고 저장하면 됩니다.</p></div>
+  <div class="stats" id="rvStats"></div>
+  <div class="card">
+    <h3>근무표 달</h3>
+    <div class="ym"><select id="rvY" class="field" aria-label="년"></select><select id="rvM" class="field" aria-label="월"></select></div>
+    <div id="rvMsg"></div>
+  </div>
+  <div class="card">
+    <h3>근무 코드 확인</h3>
+    <p class="desc">같은 모양끼리 묶었어요. 코드를 고치면 그 모양의 칸이 모두 바뀝니다.</p>
+    <div id="clus"></div>
+  </div>
+  <div class="card">
+    <h3>근무자별 근무</h3>
+    <p class="desc">칸이나 이름을 누르면 원본과 비교해서 고칠 수 있어요.</p>
+    <div class="legend"><span><i></i>확인이 필요한 칸</span><span><b style="color:var(--warn)">이름</b>자동으로 고친 이름</span></div>
+    <div class="gwrap" id="gridBox"></div>
+  </div>
+</div>
+<div class="dock"><div class="wrap">
+  <select id="rvMe" class="field" aria-label="내 이름"></select>
+  <button class="btn ghost" id="rvCancel">취소</button>
+  <button class="btn pri" id="rvSave">저장</button>
+</div></div>
+</section>
+
+<!-- 메인 -->
+<style>
+#main{padding:14px 0 40px}
+.who{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.av{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--pt);color:var(--pt-ink);font-weight:800;font-size:18px}
+.who label{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.who select{min-height:40px;border:0;padding-left:0;font-size:20px;font-weight:800;background-color:transparent;background-position:calc(100% - 18px) 17px,calc(100% - 13px) 17px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-top:16px}
+.sum div{border-radius:14px;background:var(--f);padding:10px 12px}
+.sum b{display:block;font-size:22px;line-height:1.15;color:var(--t);letter-spacing:-.02em}
+.sum span{font-size:13px;color:var(--t);opacity:.85;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{text-align:center;font-size:13px;font-weight:600;color:var(--mut);padding-bottom:4px}
+.cal .h.sun{color:var(--sun)}.cal .h.sat{color:var(--sat)}
+.d{aspect-ratio:1/1.15;border-radius:12px;background:var(--f);color:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid transparent;text-align:center;padding:0}
+.d.k-off{background:var(--bg);border-color:var(--line)}
+.d .n{display:grid;place-items:center;min-width:22px;height:20px;font-size:12px;font-weight:600;color:var(--mut);line-height:1;border-radius:99px}
+.d.k-off .n{color:var(--mut)}
+.d .cd{font-weight:800;font-size:clamp(14px,4.2vw,18px);line-height:1.1;letter-spacing:-.02em;min-height:1.1em}
+.d.k-off .cd{font-weight:600;font-size:13px}
+.d.sun .n{color:var(--sun)}.d.sat .n{color:var(--sat)}
+.d.today .n{background:var(--pt);color:var(--pt-ink)}
+.d.sel{border-color:var(--pt)}
+.d.e{background:transparent;border:0}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calh h3{margin:0}
+.calh span{font-size:13px;color:var(--mut)}
+.acts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts2 .btn{white-space:nowrap;padding:0 10px;font-size:15px}
+.note2{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mut)}
+</style>
+<section id="main" class="hide"><div class="wrap">
+  <div class="card">
+    <div class="who"><div class="av" id="meAv">?</div><div><label for="meSel">누구의 근무를 볼까요?</label><select id="meSel" class="field"></select></div></div>
+    <div class="sum" id="meSum"></div>
+  </div>
+  <div class="card">
+    <div class="calh"><h3 id="calT"></h3><span>날짜를 누르면 그날 근무 현황</span></div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="acts2">
+    <button class="btn pri" id="icsBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M12 13v5m-2.5-2.5L12 18l2.5-2.5"/></svg>캘린더에 넣기</button>
+    <button class="btn" id="setBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>근무 시간 설정</button>
+  </div>
+  <p class="note2">이 근무표는 이 폰의 브라우저에만 저장됩니다.</p>
+</div></section>
+
+<!-- 아래에서 올라오는 시트 -->
+<style>
+.sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;background:rgb(10 12 16/.45);animation:fade .15s}
+.sheet>.box{background:var(--bg);border-radius:24px 24px 0 0;max-height:90vh;width:100%;max-width:640px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:up .2s ease-out}
+.sh-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px 4px 20px;position:relative}
+.sh-h::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:var(--line)}
+.sh-h h3{margin:14px 0 0;font-size:19px;letter-spacing:-.02em}
+.sh-h .sub{font-size:14px;color:var(--mut);margin-top:2px}
+.sh-h .tools{display:flex;align-items:center;margin-top:10px}
+.sh-b{overflow:auto;padding:12px 20px 16px}
+.sh-f{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.sec{font-size:13px;font-weight:700;color:var(--mut);margin:18px 0 8px}
+.sec:first-child{margin-top:0}
+/* 날짜 상세 */
+.mine{border-radius:16px;background:var(--f);color:var(--t);padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.mine .big{display:grid;place-items:center;min-width:56px;height:56px;padding:0 8px;border-radius:14px;background:var(--bg);font-size:22px;font-weight:800}
+.mine b{display:block;font-size:18px;color:var(--ink)}
+.mine span{font-size:14px;color:var(--ink);opacity:.75}
+.mine.k-off{background:var(--sub)}
+.mates{margin-top:12px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.p{display:inline-flex;align-items:center;gap:6px;min-height:34px;border:1px solid var(--line);border-radius:99px;padding:0 12px;font-size:15px;background:var(--bg)}
+.p small{color:var(--mut);font-size:12px;font-weight:600}
+.p.self{background:var(--pt);border-color:var(--pt);color:var(--pt-ink)}
+.p.self small{color:var(--pt-ink);opacity:.8}
+.p.mute{color:var(--mut);font-size:14px}
+.rows{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:12px}
+.row + .row{border-top:1px solid var(--line)}
+.row .code{margin-top:3px;min-width:44px}
+.row.me{background:var(--pt-soft)}
+/* 설정 */
+.srow{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.srow + .srow{margin-top:8px}
+.srow .l1{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.srow .l2{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:8px;align-items:center}
+.srow .l3{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
+.srow .l3 span{font-size:14px;font-weight:600;color:var(--mut);text-align:center}
+.srow .l2 span{text-align:center;color:var(--mut)}
+.srow input,.srow select{min-height:44px;height:44px}
+.srow .cin{text-align:center;font-weight:800}
+.srow input[type=time]{padding:0 8px}
+.add{width:100%;min-height:48px;margin-top:8px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);font-weight:600}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tg button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--mut);background:var(--bg)}
+.tg button[aria-pressed=true]{background:var(--pt-soft);border-color:var(--pt);color:var(--pt)}
+.tg button[aria-pressed=true]::before{content:"✓"}
+.hintb{font-size:13px;color:var(--mut);margin:8px 0 0}
+/* 파일 받기 */
+.range{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:8px;align-items:center}
+.range span{text-align:center;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;background:var(--sub);border-radius:12px;margin-bottom:10px}
+.seg button{min-height:40px;border-radius:9px;font-weight:700;color:var(--mut);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.info{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--mut)}
+.info li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}
+.info li::before{content:"•";text-align:center}
+.res{margin-top:14px}
+/* 칸 고치기 */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cmp div{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.cmp img{display:block;height:64px;max-width:100%;margin:0 auto 6px;border-radius:8px;background:#fff}
+.cmp .now{display:grid;place-items:center;height:64px;margin-bottom:6px}
+.cmp .now .code{font-size:22px;height:48px;min-width:64px;border-radius:12px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts button{min-height:52px;border-radius:12px;background:var(--f);color:var(--t);font-weight:800;font-size:16px;border:2px solid transparent}
+.opts button.k-off{background:var(--sub)}
+.opts button.on{border-color:var(--pt)}
+.own{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+/* 메뉴 */
+.menu{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.menu button{display:grid;grid-template-columns:24px minmax(0,1fr) 20px;align-items:center;gap:12px;min-height:56px;padding:0 16px;text-align:start;font-weight:600}
+.menu button + button{border-top:1px solid var(--line)}
+.menu button .ch{color:var(--mut)}
+.menu button.danger{color:var(--warn)}
+.sw{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--pt)}
+</style>
+<div id="sheet" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box">
+  <div class="sh-h"><div><h3 id="shT"></h3><div class="sub" id="shSub"></div></div><div class="tools" id="shTools"></div></div>
+  <div class="sh-b" id="shB"></div>
+  <div class="sh-f" id="shF"></div>
+</div></div>
+
+<input type="file" id="fileM" accept="image/*" aria-label="새 근무표 캡처 선택" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px">
+<script src="tess/tesseract.min.js" defer></script>
+<script>
+{
+/* ================= 공통 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').replace(/\s+/g, '').toUpperCase();
+const WD = '일월화수목금토';
+const pad = n => String(n).padStart(2, '0');
+const dim = (y, m) => new Date(y, m, 0).getDate();
+const KEY = 'dutycal.v1';
+const ORDER = ['D', 'MD', 'E', 'N'];
+const IC = {
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  ok: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  warn: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5m0 3v.01"/></svg>',
+  up: '<svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  trash: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg>',
+  cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>',
+};
+
+function defSettings() {
+  return {
+    shifts: [
+      {code: 'D', title: 'D 근무', start: '', end: '', alarm: ''},
+      {code: 'E', title: 'E 근무', start: '', end: '', alarm: ''},
+      {code: 'N', title: 'N 근무', start: '', end: '', alarm: ''},
+      {code: 'MD', title: 'MD 근무', start: '', end: '', alarm: ''},
+      {code: '반', title: '반차', start: '', end: '', alarm: ''},
+    ],
+    exclude: 'OF, OFF, 연, 연차, 휴, 휴무',
+  };
+}
+let S = {months: {}, me: '', cur: '', settings: defSettings()};
+try {
+  const v = JSON.parse(localStorage.getItem(KEY));
+  if (v && v.months) S = Object.assign(S, v);
+} catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const exList = () => S.settings.exclude.split(/[,/;]/).map(norm).filter(Boolean);
+const isExcluded = code => exList().includes(norm(code));
+const shiftOf = code => S.settings.shifts.find(x => norm(x.code) === norm(code));
+const titleOf = code => { const d = shiftOf(code); return d && d.title.trim() ? d.title.trim() : code; };
+const OFFS = ['OF', 'OFF', '휴', '휴무', 'O'];
+function kc(code) {      // 화면 색: 휴무 코드만 회색, 나머지는 근무 색
+  if (!code) return 'k-off';
+  const n = norm(code);
+  if (OFFS.includes(n)) return 'k-off';
+  if (['D', 'E', 'N', 'MD'].includes(n)) return 'k-' + n;
+  if (n === '반' || n === '반차') return 'k-반';
+  if (n === '연' || n === '연차') return 'k-연';
+  return 'k-etc';
+}
+const chip = code => code ? `<span class="code ${kc(code)}">${esc(code)}</span>` : '';
+const show = id => {
+  for (const s of ['start', 'prog', 'review', 'main']) $('#' + s).classList.toggle('hide', s !== id);
+  $('#mnav').classList.toggle('hide', id !== 'main');
+  $('#menuBtn').classList.toggle('hide', id !== 'main');
+  document.body.classList.toggle('on-main', id === 'main');
+  window.scrollTo(0, 0);
+};
+
+/* ================= 다운로드 (artifact이면 claude downloads, 아니면 a[download]) ================= */
+let dlP = null;
+if (window.claude && claude.use) { try { dlP = claude.use('downloads').catch(() => null); } catch (e) { dlP = null; } }
+async function saveFile(name, text) {
+  if (window.claude) {
+    const dl = dlP ? await dlP : null;
+    if (!dl) return 'none';
+    try { await dl.save({filename: name, data: text}); return 'ok'; } catch (e) { return 'fail'; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/calendar;charset=utf-8'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  return 'ok';
+}
+
+/* ================= 시트 ================= */
+let sheetBack = null;
+function openSheet({title = '', sub = '', tools = '', body = '', foot = ''}) {
+  $('#shT').textContent = title; $('#shSub').textContent = sub;
+  $('#shTools').innerHTML = tools + `<button class="ib" data-close aria-label="닫기">${IC.x}</button>`;
+  $('#shB').innerHTML = body; $('#shF').innerHTML = foot; $('#shF').classList.toggle('hide', !foot);
+  $('#shB').scrollTop = 0;
+  $('#sheet').classList.remove('hide');
+  sheetBack = document.activeElement;
+}
+function closeSheet() {
+  $('#sheet').classList.add('hide'); $('#shB').innerHTML = ''; $('#shF').innerHTML = '';
+  if (sheetBack && sheetBack.focus) try { sheetBack.focus(); } catch (e) {}
+}
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ================= 진행 표시 ================= */
+const STEPS = [['글자 인식 엔진 준비', 0.2], ['표의 칸과 날짜 찾기', 0.3], ['근무 코드 읽기', 0.74], ['이름 읽기', 0.98]];
+function setProg(p, t) {
+  $('#progBar').style.width = Math.round(p * 100) + '%';
+  if (t) $('#progS').textContent = t;
+  let now = false;
+  $('#plist').innerHTML = STEPS.map(([n, end]) => {
+    let c = '';
+    if (p >= end) c = 'done'; else if (!now) { c = 'now'; now = true; }
+    return `<li class="${c}"><span class="dot"></span>${n}</li>`;
+  }).join('');
+}
+
+/* ================= 이미지 분석 ================= */
+const A = {};   // 분석 결과
+let W = null, WK = null;   // tesseract worker (한글+영문 / 한글 전용)
+
+
+async function getWorker() {
+  if (W) return W;
+  for (let i = 0; i < 100 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.Tesseract) throw new Error('글자 인식 엔진을 불러오지 못했습니다.');
+  const base = new URL('./', location.href).href;
+  const opt = {
+    workerPath: base + 'tess/worker.js',
+    corePath: base + 'tess/core',
+    langPath: base + 'tess/lang',
+    logger: m => { if (m.status && /load|initializ/.test(m.status)) setProg(0.05 + 0.15 * (m.progress || 0), '글자 인식 엔진 준비 중 (처음 한 번은 약 12MB를 받습니다)'); },
+  };
+  try { W = await Tesseract.createWorker(['kor', 'eng'], 1, opt); }
+  catch (e) { W = await Tesseract.createWorker(['kor', 'eng'], 1, Object.assign(opt, {cacheMethod: 'none'})); }
+  return W;
+}
+async function getKor() {
+  if (WK) return WK;
+  const base = new URL('./', location.href).href;
+  const opt = {workerPath: base + 'tess/worker.js', corePath: base + 'tess/core', langPath: base + 'tess/lang'};
+  try { WK = await Tesseract.createWorker('kor', 1, opt); } catch (e) { WK = await Tesseract.createWorker('kor', 1, Object.assign(opt, {cacheMethod: 'none'})); }
+  return WK;
+}
+async function ocrKor(canvas) {
+  const w = await getKor();
+  await w.setParameters({tessedit_pageseg_mode: '7'});
+  const r = await w.recognize(canvas);
+  return (r.data.text || '').trim();
+}
+async function ocr(canvas, psm) {
+  await W.setParameters({tessedit_pageseg_mode: String(psm), preserve_interword_spaces: '1'});
+  const r = await W.recognize(canvas);
+  return {text: (r.data.text || '').trim(), conf: r.data.confidence || 0};
+}
+
+/* 픽셀 */
+function lum(d, i) { return (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; }
+
+/* 격자선 찾기 */
+function peaks(arr, thr) {
+  const out = []; let s = -1;
+  for (let i = 0; i <= arr.length; i++) {
+    const on = i < arr.length && arr[i] >= thr;
+    if (on && s < 0) s = i;
+    if (!on && s >= 0) { out.push({a: s, b: i - 1}); s = -1; }
+  }
+  const m = [];
+  for (const p of out) {
+    const l = m[m.length - 1];
+    if (l && p.a - l.b <= 3) l.b = p.b; else m.push({...p});
+  }
+  return m.map(p => ({a: p.a, b: p.b, c: (p.a + p.b) / 2}));
+}
+function findLines(img) {
+  const {width: w, height: h, data: d} = img;
+  const line = new Uint8Array(w * h);
+  for (let i = 0, p = 0; p < w * h; p++, i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    line[p] = (lum(d, i) < 200 && mx - mn < 50) ? 1 : 0;
+  }
+  const rowC = new Float32Array(h);
+  for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) s += line[y * w + x]; rowC[y] = s / w; }
+  let mx = 0; for (const v of rowC) mx = Math.max(mx, v);
+  const hl = peaks(rowC, mx * 0.5);
+  if (hl.length < 4) return null;
+  const y0 = Math.floor(hl[0].c), y1 = Math.ceil(hl[hl.length - 1].c);
+  const colC = new Float32Array(w);
+  for (let x = 0; x < w; x++) { let s = 0; for (let y = y0; y <= y1; y++) s += line[y * w + x]; colC[x] = s / (y1 - y0 + 1); }
+  mx = 0; for (const v of colC) mx = Math.max(mx, v);
+  const vl = peaks(colC, mx * 0.5);
+  return {hl, vl};
+}
+function dayRun(xs) {
+  // 같은 너비의 칸이 28개 이상 이어지는 첫 구간 (1일이 가장 왼쪽)
+  let best = null;
+  for (let i = 0; i < xs.length - 1; i++) {
+    const g0 = xs[i + 1] - xs[i]; if (g0 < 10) continue;
+    let j = i + 1;
+    while (j < xs.length - 1) { const g = xs[j + 1] - xs[j]; if (Math.abs(g - g0) > Math.max(2.5, 0.12 * g0)) break; j++; }
+    const cells = j - i;
+    if (cells >= 28) { best = {i, cells}; break; }
+    if (!best || cells > best.cells) best = {i, cells};
+  }
+  if (!best || best.cells < 20) return null;
+  const cols = [];
+  for (let k = best.i; k < best.i + Math.min(best.cells, 31); k++) cols.push({x0: xs[k], x1: xs[k + 1]});
+  return cols;
+}
+/* 칸 안의 글자 모양: 배경색 대비 어두운 정도(0~1) */
+function cellMask(img, x0, y0, x1, y1, cutV, soft, probe) {
+  const {width: w, data: d} = img;
+  const ix = Math.max(2, Math.round((x1 - x0) * 0.1)), iy = Math.max(2, Math.round((y1 - y0) * (cutV ? 0.12 : 0.06)));
+  const X0 = Math.round(x0) + ix, X1 = Math.round(x1) - ix, Y0 = Math.round(y0) + iy, Y1 = Math.round(y1) - iy;
+  const cw = X1 - X0, ch = Y1 - Y0;
+  if (cw < 3 || ch < 3) return null;
+  const hist = new Map();
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+    const i = (y * w + x) * 4, k = (d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | (d[i + 2] >> 3);
+    hist.set(k, (hist.get(k) || 0) + 1);
+  }
+  let bk = 0, bc = -1; for (const [k, c] of hist) if (c > bc) { bc = c; bk = k; }
+  let br = 0, bg = 0, bb = 0, n = 0;
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+    const i = (y * w + x) * 4, k = (d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | (d[i + 2] >> 3);
+    if (k === bk) { br += d[i]; bg += d[i + 1]; bb += d[i + 2]; n++; }
+  }
+  br /= n; bg /= n; bb /= n;
+  const dark = br + bg + bb < 180;
+  const ratio = i => { let r = 9; if (br > 60) r = Math.min(r, d[i] / br); if (bg > 60) r = Math.min(r, d[i + 1] / bg); if (bb > 60) r = Math.min(r, d[i + 2] / bb); return r; };
+  // 흐린 캡처(압축·축소)는 글자가 회색이 되므로, 칸에서 가장 진한 점을 기준으로 문턱을 맞춤
+  if (probe) { let rmin = 9; for (let y = Math.floor(ch * 0.25); y < ch * 0.75; y++) for (let x = Math.floor(cw * 0.25); x < cw * 0.75; x++) rmin = Math.min(rmin, ratio(((Y0 + y) * w + X0 + x) * 4)); return dark ? 9 : rmin; }
+  const lo = A.lo || 0, hi = soft ? Math.max(0.92, lo + 0.7 * (1 - lo)) : lo + 0.55 * (1 - lo), span = soft ? 0.62 : 0.4 * (1 - lo);
+  const m = new Float32Array(cw * ch);
+  let cnt = 0, minx = cw, miny = ch, maxx = -1, maxy = -1;
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    const i = ((Y0 + y) * w + X0 + x) * 4;
+    let v;
+    if (dark) v = Math.min(1, Math.max(0, (lum(d, i) - (br + bg + bb) / 3 - 60) / 80));
+    else v = Math.min(1, Math.max(0, (hi - ratio(i)) / span));
+    m[y * cw + x] = v;
+    if (v > 0.5) { cnt++; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+  }
+  // 칸 가장자리에 남은 격자선(세로·가로로 길게 이어진 줄)은 지움
+  for (let x = 0; x < cw; x++) { let k = 0; for (let y = 0; y < ch; y++) if (m[y * cw + x] > 0.3) k++; if (k > ch * 0.65) for (let y = 0; y < ch; y++) m[y * cw + x] = 0; }
+  for (let y = 0; y < ch; y++) { let k = 0; for (let x = 0; x < cw; x++) if (m[y * cw + x] > 0.3) k++; if (k > cw * 0.8) for (let x = 0; x < cw; x++) m[y * cw + x] = 0; }
+  cnt = 0; minx = cw; miny = ch; maxx = -1; maxy = -1;
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (m[y * cw + x] > 0.5) { cnt++; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+  return {m, cw, ch, X0, Y0, cnt, bbox: cnt ? {x: minx, y: miny, w: maxx - minx + 1, h: maxy - miny + 1} : null};
+}
+const FW = 12, FH = 16;
+function feature(c) {
+  const {m, cw, bbox} = c;
+  const f = new Float32Array(FW * FH);
+  for (let fy = 0; fy < FH; fy++) for (let fx = 0; fx < FW; fx++) {
+    const sx0 = bbox.x + fx * bbox.w / FW, sx1 = bbox.x + (fx + 1) * bbox.w / FW;
+    const sy0 = bbox.y + fy * bbox.h / FH, sy1 = bbox.y + (fy + 1) * bbox.h / FH;
+    let s = 0, n = 0;
+    for (let y = Math.floor(sy0); y < Math.max(Math.ceil(sy1), Math.floor(sy0) + 1); y++)
+      for (let x = Math.floor(sx0); x < Math.max(Math.ceil(sx1), Math.floor(sx0) + 1); x++) { s += m[y * cw + x]; n++; }
+    f[fy * FW + fx] = s / n;
+  }
+  return {f, asp: bbox.w / bbox.h, rh: bbox.h / c.ch};
+}
+function dist(a, b) {
+  let s = 0; for (let i = 0; i < a.f.length; i++) s += Math.abs(a.f[i] - b.f[i]);
+  return s / a.f.length + 0.35 * Math.abs(Math.log(a.asp / b.asp)) + 0.6 * Math.abs(a.rh - b.rh);
+}
+/* 마스크 → 흰 바탕 검은 글자 캔버스 (글자 인식용) */
+function maskCanvas(list, targetH) {
+  const PAD = 12, GAP = 18;
+  const scaled = list.map(c => {
+    const bb = c.bbox || {x: 0, y: 0, w: c.cw, h: c.ch};
+    const s = Math.max(1, Math.min(8, targetH / Math.max(bb.h, 6)));
+    return {c, bb, s, w: Math.ceil(bb.w * s), h: Math.ceil(bb.h * s)};
+  });
+  const W2 = scaled.reduce((a, x) => a + x.w, 0) + GAP * (scaled.length - 1) + PAD * 2;
+  const H2 = Math.max(...scaled.map(x => x.h)) + PAD * 2;
+  const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W2, H2);
+  let ox = PAD;
+  for (const x of scaled) {
+    const t = document.createElement('canvas'); t.width = x.bb.w; t.height = x.bb.h;
+    const tc = t.getContext('2d'), id = tc.createImageData(x.bb.w, x.bb.h);
+    for (let y = 0; y < x.bb.h; y++) for (let xx = 0; xx < x.bb.w; xx++) {
+      const v = 255 - Math.round(255 * x.c.m[(x.bb.y + y) * x.c.cw + x.bb.x + xx]), j = (y * x.bb.w + xx) * 4;
+      id.data[j] = id.data[j + 1] = id.data[j + 2] = v; id.data[j + 3] = 255;
+    }
+    tc.putImageData(id, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(t, ox, PAD + (H2 - PAD * 2 - x.h) / 2, x.w, x.h);
+    ox += x.w + GAP;
+  }
+  return cv;
+}
+/* 원본 이미지 일부 → 미리보기 그림 */
+function cropURL(x0, y0, x1, y1, h) {
+  const cv = document.createElement('canvas');
+  const s = (h || 48) / (y1 - y0);
+  cv.width = Math.max(1, Math.round((x1 - x0) * s)); cv.height = Math.round((y1 - y0) * s);
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(A.cv, x0, y0, x1 - x0, y1 - y0, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/png');
+}
+
+const KNOWN = ['D', 'E', 'N', 'MD', 'OF', 'OFF', '연', '반', '휴', '교육', '연차', '반차', '공가', '병가', '출장'];
+function lev(a, b) {
+  const dp = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+function toCode(t) {
+  let s = String(t).replace(/[^0-9A-Za-z가-힣]/g, '').toUpperCase();
+  if (/^[0-9.]+$/.test(s)) return {code: s, ok: false, num: true};
+  s = s.replace(/0/g, 'O').replace(/[Q]/g, 'O');
+  if (KNOWN.includes(s)) return {code: s, ok: true};
+  if (s.length >= 2) for (const k of KNOWN) if (k.length >= 2 && lev(s, k) === 1) return {code: k, ok: false};
+  return {code: s, ok: false};
+}
+
+function wdExpect(y, m, n) { return Array.from({length: n}, (_, i) => WD[new Date(y, m - 1, i + 1).getDay()]).join(''); }
+function wdMatch(y, m, wd) {
+  if (!wd || wd.length < 4) return false;
+  const e = wdExpect(y, m, 14);
+  return lev(wd, e.slice(0, Math.min(14, wd.length + 1))) <= Math.max(2, Math.round(wd.length * 0.2));
+}
+function guessYM(title, wd) {
+  const now = new Date();
+  const yr = title.match(/(20\d\d)\s*년/) || title.match(/(20\d\d)/);
+  const after = yr ? title.slice(title.indexOf(yr[0]) + yr[0].length) : title;
+  const cands = [];
+  const mm = after.match(/(\d{1,2})\s*월/); if (mm) cands.push(+mm[1]);
+  for (const r of after.match(/\d+/g) || []) { cands.push(+r.slice(0, 2), +r.slice(0, 1), +r); }
+  const cm = cands.filter(v => v >= 1 && v <= 12);
+  const years = yr ? [+yr[1]] : [now.getFullYear(), now.getFullYear() + 1, now.getFullYear() - 1];
+  for (const y of years) for (const m of cm) if (wdMatch(y, m, wd)) return {y, m, sure: true};
+  // 요일만으로: 오늘과 가까운 달
+  let best = null;
+  for (let k = -3; k <= 3; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + k, 1), y = d.getFullYear(), m = d.getMonth() + 1;
+    if (yr && y !== +yr[1]) continue;
+    if (wdMatch(y, m, wd) && (!best || Math.abs(k) < best.k)) best = {y, m, k};
+  }
+  if (best) return {y: best.y, m: best.m, sure: true};
+  let m = cm[0] || 0, y = yr ? +yr[1] : 0;
+  if (!m) { m = now.getMonth() + 1 + (now.getDate() > 20 ? 1 : 0); if (m > 12) m = 1; }
+  if (!y) { y = now.getFullYear(); if (now.getMonth() >= 10 && m <= 2) y++; else if (now.getMonth() <= 1 && m >= 11) y--; }
+  return {y, m, sure: false};
+}
+
+/* 작은 글자용: 근무 코드를 직접 그려서 모양 비교 */
+const TPLS = {};
+function templates(set) {
+  if (TPLS[set]) return TPLS[set];
+  const TPL = TPLS[set] = [];
+  const fonts = ['"Malgun Gothic","맑은 고딕"', 'Pretendard,"Apple SD Gothic Neo",sans-serif', '"Noto Sans KR","Nanum Gothic",sans-serif'];
+  for (const code of (set ? [...set] : ['D', 'E', 'N', 'MD', 'OF', '연', '반'])) for (const f of fonts) for (const wt of ['400', '700']) {
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 70;
+    const x = cv.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, 120, 70);
+    x.fillStyle = '#000'; x.font = `${wt} 40px ${f}`; x.textBaseline = 'middle'; x.fillText(code, 10, 35);
+    const d = x.getImageData(0, 0, 120, 70).data, m = new Float32Array(120 * 70);
+    let minx = 120, miny = 70, maxx = -1, maxy = -1;
+    for (let i = 0; i < 120 * 70; i++) { const v = 1 - d[i * 4] / 255; m[i] = v; if (v > 0.5) { const xx = i % 120, yy = (i / 120) | 0; minx = Math.min(minx, xx); maxx = Math.max(maxx, xx); miny = Math.min(miny, yy); maxy = Math.max(maxy, yy); } }
+    if (maxx < 0) continue;
+    TPL.push({code, ft: feature({m, cw: 120, ch: 70, bbox: {x: minx, y: miny, w: maxx - minx + 1, h: maxy - miny + 1}})});
+  }
+  return TPL;
+}
+function tplMatch(ft, set) {
+  let best = null;
+  for (const t of templates(set || '')) {
+    let s = 0; for (let i = 0; i < ft.f.length; i++) s += Math.abs(ft.f[i] - t.ft.f[i]);
+    const dd = s / ft.f.length + 0.35 * Math.abs(Math.log(ft.asp / t.ft.asp));
+    if (!best || dd < best.d) best = {code: t.code, d: dd};
+  }
+  return best;
+}
+
+/* ===== 이름 보정: ㅇ을 ㅁ으로 읽는 실수 ===== */
+const SURNAMES = new Set('김 이 박 최 정 강 조 윤 장 임 한 오 서 신 권 황 안 송 전 홍 유 고 문 양 손 배 백 허 남 심 노 하 곽 성 차 주 우 구 민 류 나 진 지 엄 채 원 천 방 공 현 함 변 염 여 추 도 소 석 선 설 마 길 연 위 표 명 기 반 라 왕 금 옥 육 인 맹 제 모 탁 국 어 은 편 용 예 경 봉 사 부 피 태 감 탄 형 승 견 갈 동'.split(' '));
+const NAMESYL = new Set(('가 각 갑 강 건 걸 겸 경 계 고 공 관 광 교 구 국 군 권 규 균 근 금 기 길 나 난 남 내 노 누 늘 다 단 담 대 덕 도 돈 동 두 득 들 라 란 람 래 량 려 련 렬 령 례 로 록 론 루 류 륜 률 리 린 림 립 마 만 명 모 목 무 문 미 민 바 박 반 방 배 백 범 별 병 보 복 본 봉 부 분 비 빈 빛 사 산 삼 상 새 생 서 석 선 설 섭 성 세 소 솔 송 수 숙 순 술 슬 승 시 식 신 실 심 아 안 애 야 양 어 언 엄 여 연 열 염 엽 영 예 오 옥 온 완 왕 요 용 우 욱 운 울 웅 원 월 위 유 육 윤 율 융 은 을 음 의 이 익 인 일 임 자 작 잔 장 재 저 전 정 제 조 종 주 준 중 지 직 진 질 집 차 찬 창 채 천 철 청 초 총 추 춘 충 치 칠 탁 태 택 토 하 학 한 함 항 해 행 향 허 헌 혁 현 형 혜 호 홍 화 환 활 황 회 효 후 훈 휘 희 흠 흥 힘').split(' '));
+function swapM(ch, toO) {
+  const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return [];
+  const cho = Math.floor(c / 588), jung = Math.floor((c % 588) / 28), jong = c % 28, out = [];
+  const mk = (a, b) => String.fromCharCode(0xAC00 + (a * 21 + jung) * 28 + b);
+  const [from, to, fj, tj] = toO ? [6, 11, 16, 21] : [11, 6, 21, 16];   // 초성 ㅁ/ㅇ, 받침 ㅁ/ㅇ
+  if (cho === from) out.push(mk(to, jong));
+  if (jong === fj) out.push(mk(cho, tj));
+  if (cho === from && jong === fj) out.push(mk(to, tj));
+  return out;
+}
+function fixName(n) {
+  if (!/^[가-힣]{2,4}$/.test(n)) return n;
+  const ch = [...n];
+  // 성: 흔한 성이 아니고, ㅁ을 ㅇ으로 바꾸면 흔한 성이 되면 바꿈 (만→안, 홈→홍)
+  if (!SURNAMES.has(ch[0])) {
+    let v = swapM(ch[0], true).find(x => SURNAMES.has(x));
+    if (!v) {   // 받침만 헷갈린 경우 (활→황, 깁→김)
+      const c = ch[0].charCodeAt(0) - 0xAC00, base = c - (c % 28);
+      v = [21, 16, 0, 4, 8, 1].map(j => String.fromCharCode(0xAC00 + base + j)).find(x => SURNAMES.has(x));
+    }
+    if (v) ch[0] = v;
+  }
+  // 이름: 이름에 잘 안 쓰는 글자이고, ㅇ으로 바꾸면 흔한 이름 글자가 되면 바꿈
+  for (let i = 1; i < ch.length; i++) if (!NAMESYL.has(ch[i])) { const v = swapM(ch[i], true).find(x => NAMESYL.has(x)); if (v) ch[i] = v; }
+  return ch.join('');
+}
+function voteName(reads) {
+  const ok = reads.filter(r => /^[가-힣]{2,4}$/.test(r));
+  if (!ok.length) return reads.find(Boolean) || '';
+  const len = ok.map(r => r.length).sort((a, b) => ok.filter(x => x.length === b).length - ok.filter(x => x.length === a).length)[0];
+  const same = ok.filter(r => r.length === len);
+  let out = '';
+  for (let i = 0; i < len; i++) {
+    const cnt = {};
+    for (const r of same) cnt[r[i]] = (cnt[r[i]] || 0) + 1;
+    // 같은 표가 나오면 ㅇ이 들어간 쪽, 그다음 흔한 글자를 고름
+    out += Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || (swapM(b, false).length ? 1 : 0) - (swapM(a, false).length ? 1 : 0) || (+NAMESYL.has(b) - +NAMESYL.has(a)))[0];
+  }
+  return out;
+}
+
+async function analyze(file) {
+  show('prog'); $('#progT').textContent = '근무표 읽는 중'; setProg(0.02, '이미지 여는 중');
+  const bmp = await createImageBitmap(file);
+  const draw = sc => {
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+    const ctx = cv.getContext('2d', {willReadFrequently: true}); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    return {cv, img: ctx.getImageData(0, 0, cv.width, cv.height)};
+  };
+  setProg(0.04, '표의 칸 찾는 중');
+  let sc = Math.min(1, 4000 / bmp.width), R = draw(sc);
+  let L = findLines(R.img), cols = L && dayRun(L.vl.map(v => v.c));
+  if (!cols) throw new Error('날짜 칸(1~31일)을 찾지 못했습니다.');
+  const cw0 = cols[0].x1 - cols[0].x0;
+  if (cw0 > 90) {            // 칸이 너무 크면 40px 정도로 줄여서 다시 분석
+    sc = sc * 40 / cw0; R = draw(sc);
+    L = findLines(R.img); cols = L && dayRun(L.vl.map(v => v.c));
+    if (!cols) throw new Error('날짜 칸(1~31일)을 찾지 못했습니다.');
+  }
+  const img = R.img; A.cv = R.cv; A.img = img;
+  A.dbgL = {lo: 0, sc, vl: L.vl.map(v => Math.round(v.c)), hl: L.hl.map(v => Math.round(v.c)), cols: cols.map(c => Math.round(c.x0))};
+  const ys = L.hl.map(v => v.c);
+  const bands = [];
+  for (let i = 0; i < ys.length - 1; i++) if (ys[i + 1] - ys[i] >= 10) bands.push({y0: ys[i], y1: ys[i + 1]});
+  const hs = bands.map(b => b.y1 - b.y0).sort((a, b) => a - b), medH = hs[hs.length >> 1];
+
+  // 글자 진하기 기준: 흐린 캡처면 글자가 회색이라 문턱을 올림
+  A.lo = 0;
+  { const rs = [];
+    for (const b of bands.slice(2, 12)) for (const c of cols) { const r = cellMask(img, c.x0, b.y0, c.x1, b.y1, true, false, true); if (r != null && r < 0.7) rs.push(r); }
+    rs.sort((a, b) => a - b);
+    const q = rs.length ? rs[Math.floor(rs.length * 0.3)] : 0;
+    A.lo = q < 0.15 ? 0 : Math.min(q, 0.5);
+  }
+  await getWorker();
+
+  // 날짜 줄 / 요일 줄: 모양으로 먼저 찾고(두 자리 날짜는 넓음, 요일은 7칸마다 반복), 안 되면 글자 인식
+  setProg(0.22, '날짜 줄 찾는 중');
+  const rowG = b => cols.map(c => { const mk = cellMask(img, c.x0, b.y0, c.x1, b.y1, false); return mk && mk.bbox && mk.cnt >= 3 ? {mk, ft: feature(mk)} : null; });
+  const isDate = g => {
+    if (g.filter(Boolean).length < 28) return false;
+    const w1 = g.slice(0, 9).filter(Boolean).map(x => x.mk.bbox.w), w2 = g.slice(9).filter(Boolean).map(x => x.mk.bbox.w);
+    const avg = a => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
+    return avg(w2) / Math.max(1, avg(w1)) >= 1.3;
+  };
+  const isWeek = g => {
+    if (g.filter(Boolean).length < 28) return false;
+    let same = 0, n7 = 0, diff = 0, n1 = 0;
+    for (let k = 0; k + 7 < g.length; k++) if (g[k] && g[k + 7]) { n7++; if (dist(g[k].ft, g[k + 7].ft) < 0.22) same++; }
+    for (let k = 0; k + 1 < g.length; k++) if (g[k] && g[k + 1]) { n1++; if (dist(g[k].ft, g[k + 1].ft) > 0.2) diff++; }
+    return same >= n7 * 0.6 && diff >= n1 * 0.5;
+  };
+  let dateIdx = -1, wdIdx = -1, wdText = '';
+  const G = bands.slice(0, 4).map(rowG);
+  for (let i = 0; i < G.length && dateIdx < 0; i++) if (isDate(G[i])) dateIdx = i;
+  if (dateIdx < 0) for (let i = 1; i < G.length && dateIdx < 0; i++) if (isWeek(G[i])) dateIdx = i - 1;
+  for (let i = 0; i < Math.min(bands.length, 3) && dateIdx < 0; i++) {
+    const ms = G[i].slice(0, 7).filter(Boolean).map(x => x.mk);
+    if (ms.length < 5) continue;
+    const t = (await ocr(maskCanvas(ms, 34), 7)).text;
+    if ((t.match(/\d/g) || []).length >= 5 && /1/.test(t)) dateIdx = i;
+  }
+  if (dateIdx < 0) dateIdx = 0;
+  { // 첫 칸이 1일인지 확인 (왼쪽에 같은 너비의 다른 칸이 끼었을 때)
+    const b = bands[dateIdx];
+    const one = async k => { const mk = cellMask(img, cols[k].x0, b.y0, cols[k].x1, b.y1, false); return mk && mk.bbox ? (await ocr(maskCanvas([mk], 40), 8)).text.replace(/\D/g, '') : ''; };
+    if ((await one(0)) !== '1' && (await one(1)) === '1') cols.shift();
+  }
+  const nb = bands[dateIdx + 1];
+  if (nb) {
+    const g = rowG(nb);
+    const ms = g.slice(0, 14).filter(Boolean).map(x => x.mk);
+    if (ms.length >= 5) wdText = ((await ocr(maskCanvas(ms, 34), 7)).text.match(/[일월화수목금토]/g) || []).join('');
+    if (wdText.length < 7 && isWeek(g)) {   // 글자 인식이 부족하면 요일 모양을 직접 그려서 비교
+      const first = g.slice(0, 7).map(x => x ? tplMatch(x.ft, '일월화수목금토') : null);
+      const seq = first.map(t => t ? t.code : '?').join('');
+      const k = WD.indexOf(seq[0]);
+      if (k >= 0) wdText = Array.from({length: 14}, (_, i) => WD[(k + i) % 7]).join('');
+    }
+    if (wdText.length >= 4 || isWeek(g)) wdIdx = dateIdx + 1;
+  }
+  const body0 = (wdIdx >= 0 ? wdIdx : dateIdx) + 1;
+
+  // 제목에서 년/월 (요일 줄로 확인)
+  setProg(0.26, '년도와 월 찾는 중');
+  let title = '';
+  const topY = bands[dateIdx].y0;
+  if (topY > 12) {
+    const tm = cellMask(img, 0, 0, img.width, topY, false);
+    if (tm && tm.bbox) title = (await ocr(maskCanvas([tm], Math.min(120, tm.bbox.h * 2)), 6)).text.replace(/\s+/g, ' ');
+  }
+  A.titleText = title; A.wdText = wdText;
+  const ym = guessYM(title, wdText);
+  A.y = ym.y; A.m = ym.m; A.ymFound = ym.sure;
+  cols.splice(dim(A.y, A.m));
+
+  // 본문 줄
+  const bodyB = bands.slice(body0);
+  const bh = bodyB.map(b => b.y1 - b.y0).sort((a, b) => a - b), mh = bh[bh.length >> 1] || medH;
+  const rows = [];
+  for (const [bi, b] of bodyB.entries()) {
+    if (b.y1 - b.y0 < mh * 0.6 || b.y1 - b.y0 > mh * 1.7) continue;
+    if (bi < 2 && isWeek(rowG(b))) continue;   // 요일 줄이 섞이면 빼기
+    const cells = cols.map(c => {
+      const mk = cellMask(img, c.x0, b.y0, c.x1, b.y1, true);
+      const glyph = mk && mk.bbox && mk.cnt >= Math.max(4, mk.cw * mk.ch * 0.01) ? mk : null;
+      return {mk: glyph, cl: -1, ov: null, x0: c.x0, x1: c.x1};
+    });
+    rows.push({y0: b.y0, y1: b.y1, cells, ink: cells.filter(c => c.mk).length});
+  }
+  // 묶음(그룹) 나누기: 빈 줄이 나오면 새 묶음
+  let seg = 0; const people = [];
+  for (const r of rows) { if (r.ink === 0) { seg++; continue; } r.seg = seg; people.push(r); }
+  if (!people.length) throw new Error('근무가 적힌 줄을 찾지 못했습니다.');
+
+  // 모양 묶기
+  setProg(0.3, '근무 코드 모양 묶는 중');
+  const clusters = [];
+  for (const r of people) for (const c of r.cells) {
+    if (!c.mk) continue;
+    const ft = feature(c.mk);
+    let bi = -1, bd = 1e9;
+    clusters.forEach((k, i) => { const dd = dist(ft, k.ft); if (dd < bd) { bd = dd; bi = i; } });
+    if (bi >= 0 && bd < 0.17) {
+      const k = clusters[bi]; k.members.push(c); c.cl = bi;
+      const n = k.members.length; for (let i = 0; i < k.ft.f.length; i++) k.ft.f[i] += (ft.f[i] - k.ft.f[i]) / n;
+    } else { c.cl = clusters.length; clusters.push({ft, members: [c], code: '', ok: false}); }
+  }
+  // 모양별로 글자 인식
+  for (let i = 0; i < clusters.length; i++) {
+    setProg(0.32 + 0.4 * i / clusters.length, `근무 코드 읽는 중 (${i + 1}/${clusters.length})`);
+    const k = clusters[i];
+    const tries = [...new Set([0, k.members.length >> 1, k.members.length - 1, k.members.length >> 2])].map(j => k.members[j]);
+    let res = null;
+    for (const c of tries) {
+      const cv = maskCanvas([c.mk], 40);
+      let r = toCode((await ocr(cv, 8)).text);
+      if (!r.ok && !r.num) { const r2 = toCode(await ocrKor(cv)); if (r2.ok) r = r2; }
+      if (!res || (r.ok && !res.ok)) res = r;
+      if (r.ok) break;
+    }
+    const tm = tplMatch(k.ft), gh = k.members[0].mk.bbox.h;
+    if (!res.ok && tm && tm.d < 0.45) res = {code: tm.code, ok: tm.d < 0.2};
+    k.code = res.code; k.ok = res.ok; k.num = !!res.num; k.tpl = tm;
+  }
+
+  // 왼쪽 열 (이름 / 그룹)
+  setProg(0.74, '이름 찾는 중');
+  const dayX0 = cols[0].x0;
+  const lx = L.vl.map(v => v.c).filter(x => x < dayX0 - 4);
+  if (!lx.length || lx[0] > 6) lx.unshift(0);
+  lx.push(dayX0);
+  const lcols = [];
+  for (let i = 0; i < lx.length - 1; i++) if (lx[i + 1] - lx[i] >= 12) lcols.push({x0: lx[i], x1: lx[i + 1]});
+  const inkCount = lcols.map(c => people.filter(r => { const mk = cellMask(img, c.x0, r.y0, c.x1, r.y1, false); return mk && mk.cnt >= 6; }).length);
+  const cand = lcols.map((c, i) => i).filter(i => inkCount[i] >= people.length * 0.5);
+  let nameCol = -1;
+  for (const i of cand) {
+    const mk = cellMask(img, lcols[i].x0, people[0].y0, lcols[i].x1, people[0].y1, false);
+    if (!mk || !mk.bbox) continue;
+    const t = (await ocr(maskCanvas([mk], 36), 7)).text;
+    const dg = (t.match(/[0-9]/g) || []).length, al = (t.match(/[가-힣A-Za-z]/g) || []).length;
+    if (al > 0 && al >= dg) { nameCol = i; break; }
+    if (nameCol < 0) nameCol = i;
+  }
+  let groupCol = -1;
+  for (let i = (nameCol >= 0 ? nameCol : lcols.length) - 1; i >= 0; i--) if (inkCount[i] > 0 && inkCount[i] < people.length * 0.5) { groupCol = i; break; }
+
+  for (let i = 0; i < people.length; i++) {
+    const r = people[i];
+    setProg(0.76 + 0.2 * i / people.length, `이름 읽는 중 (${i + 1}/${people.length})`);
+    r.name = ''; r.nameImg = '';
+    if (nameCol >= 0) {
+      const c = lcols[nameCol];
+      r.nameImg = cropURL(c.x0 + 2, r.y0 + 2, c.x1 - 2, r.y1 - 2, 40);
+      const mk = cellMask(img, c.x0, r.y0, c.x1, r.y1, false, true);
+      if (mk && mk.bbox) {
+        const reads = [];
+        for (const h of [44, 56, 72]) reads.push(((await ocrKor(maskCanvas([mk], h))).match(/[가-힣A-Za-z]+/g) || []).join(''));
+        r.name = voteName(reads);
+        const fixed = fixName(r.name);
+        if (fixed !== r.name) { r.nameFixed = r.name; r.name = fixed; }
+      }
+    }
+  }
+  const segName = {};
+  if (groupCol >= 0) {
+    const c = lcols[groupCol];
+    for (const s of new Set(people.map(r => r.seg))) {
+      const rs = people.filter(r => r.seg === s);
+      const mk = cellMask(img, c.x0, rs[0].y0, c.x1, rs[rs.length - 1].y1, false);
+      if (mk && mk.bbox) segName[s] = ((await ocr(maskCanvas([mk], 40), 6)).text.match(/[가-힣A-Za-z]+/g) || []).join('');
+    }
+  }
+  people.forEach((r, i) => {
+    r.group = segName[r.seg] || '';
+    if (!r.name) r.name = '근무자' + (i + 1);
+    const nums = r.cells.filter(c => c.cl >= 0 && clusters[c.cl].num).length;
+    r.include = !(r.ink > 0 && nums / r.ink > 0.5);
+  });
+  // 전에 저장한 이름과 한 글자만 다르면 그 이름으로
+  const known = [...new Set(Object.values(S.months).flatMap(M => M.people.map(p => p.name)))];
+  for (const r of people) {
+    if (known.includes(r.name)) continue;
+    const k = known.find(n => n.length === r.name.length && lev(n, r.name) === 1);
+    if (k && !people.some(o => o !== r && o.name === k)) r.name = k;
+  }
+  // 동명이인
+  const seen = {};
+  for (const r of people) { if (seen[r.name]) r.name += '_' + (++seen[r.name]); else seen[r.name] = 1; }
+
+  const ghs = people.flatMap(r => r.cells.filter(c => c.mk).map(c => c.mk.bbox.h)).sort((a, b) => a - b);
+  A.gh = (ghs[ghs.length >> 1] || 99) / sc; A.small = A.gh < 7.5;   // 원본 캡처에서 글자 높이가 7.5px 미만
+  A.cols = cols; A.people = people; A.clusters = clusters;
+  setProg(1, '완료');
+}
+
+
+/* ================= 확인·수정 화면 ================= */
+const cellCode = c => c.ov != null ? c.ov : (c.cl >= 0 ? A.clusters[c.cl].code : '');
+const cellFlag = c => c.ov == null && c.cl >= 0 && !A.clusters[c.cl].ok;
+const rvYM = () => ({y: +$('#rvY').value, m: +$('#rvM').value});
+const rvDays = () => { const {y, m} = rvYM(); return Math.min(dim(y, m), A.cols.length); };
+
+function fillYM() {
+  const yNow = new Date().getFullYear(), ys = [...new Set([yNow - 1, yNow, yNow + 1, A.y])].sort();
+  $('#rvY').innerHTML = ys.map(v => `<option value="${v}">${v}년</option>`).join('');
+  $('#rvM').innerHTML = Array.from({length: 12}, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join('');
+  $('#rvY').value = A.y; $('#rvM').value = A.m;
+}
+function renderRvMsg() {
+  const {y, m} = rvYM(), out = [];
+  if (A.wdText && A.wdText.length >= 4) {
+    out.push(wdMatch(y, m, A.wdText)
+      ? `<div class="msg ok">${IC.ok}<span>근무표의 요일이 ${y}년 ${m}월 달력과 맞습니다.</span></div>`
+      : `<div class="msg warn">${IC.warn}<span>근무표의 요일과 ${y}년 ${m}월 달력이 맞지 않아요. 년·월을 확인해 주세요.</span></div>`);
+  } else if (!A.ymFound) out.push(`<div class="msg warn">${IC.warn}<span>년·월을 확실히 찾지 못했어요. 맞게 골라 주세요.</span></div>`);
+  if (A.small) out.push(`<div class="msg warn">${IC.warn}<span>캡처의 글자가 작거나 흐려서 틀린 칸이 많을 수 있어요. 카톡으로 받을 때 '원본'으로 받거나, 엑셀을 확대해서 캡처하면 훨씬 정확합니다.</span></div>`);
+  $('#rvMsg').innerHTML = out.join('');
+}
+function renderStats() {
+  const n = rvDays();
+  const ppl = A.people.filter(r => r.include);
+  const flags = ppl.reduce((s, r) => s + r.cells.slice(0, n).filter(cellFlag).length, 0);
+  const codes = new Set(ppl.flatMap(r => r.cells.slice(0, n).map(cellCode).filter(Boolean)));
+  $('#rvStats').innerHTML = `<div class="stat"><b>${ppl.length}명</b><span>근무자</span></div>`
+    + `<div class="stat${flags ? ' warn' : ''}"><b>${flags}칸</b><span>확인 필요</span></div>`
+    + `<div class="stat"><b>${codes.size}종</b><span>근무 코드</span></div>`;
+}
+function clusterImg(k) {
+  if (!k.img) { const c = k.members[0], b = c.mk; k.img = cropURL(c.x0 + 1, b.Y0 - 3, c.x1 - 1, b.Y0 + b.ch + 3, 44); }
+  return k.img;
+}
+function renderClusters() {
+  const ks = A.clusters.map((k, i) => ({k, i})).sort((a, b) => b.k.members.length - a.k.members.length);
+  const row = ({k, i}) => `<div class="clr${k.ok ? '' : ' bad'}"><span class="thumb"><img src="${clusterImg(k)}" alt="원본 모양"></span>`
+    + `<span class="arr">${IC.r}</span><input class="field" type="text" data-k="${i}" value="${esc(k.code)}" aria-label="이 모양의 근무 코드">`
+    + `<span class="cnt">${k.members.length}칸</span></div>`;
+  const bad = ks.filter(x => !x.k.ok), good = ks.filter(x => x.k.ok);
+  $('#clus').innerHTML = (bad.length
+      ? `<div class="msg warn" style="margin-top:12px">${IC.warn}<span>확인이 필요한 모양 ${bad.length}개. 왼쪽 원본과 오른쪽 코드가 같은지 봐 주세요.</span></div><div class="cls">${bad.map(row).join('')}</div>`
+      : `<div class="msg ok" style="margin-top:12px">${IC.ok}<span>모든 모양을 확실하게 읽었어요.</span></div>`)
+    + (good.length ? `<details class="more"${bad.length ? '' : ' open'}><summary>확실하게 읽은 모양 ${good.length}개</summary><div class="cls">${good.map(row).join('')}</div></details>` : '');
+}
+function renderGrid() {
+  const {y, m} = rvYM(), n = rvDays();
+  let h = '<table class="g"><thead><tr><th class="nm">이름</th>';
+  for (let d = 1; d <= n; d++) { const w = new Date(y, m - 1, d).getDay(); h += `<th class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">${d}<br>${WD[w]}</th>`; }
+  h += '</tr></thead><tbody>';
+  A.people.forEach((r, ri) => {
+    h += `<tr class="${r.include ? '' : 'x'}"><td class="nm"><div class="nmb"><input type="checkbox" data-inc="${ri}" ${r.include ? 'checked' : ''} aria-label="${esc(r.name)} 포함">`
+      + `<button data-name="${ri}" class="${r.nameFixed ? 'fix' : ''}">${esc(r.name)}</button></div></td>`;
+    for (let d = 0; d < n; d++) {
+      const c = r.cells[d], code = cellCode(c);
+      h += `<td><button data-r="${ri}" data-d="${d}" class="cc ${code ? kc(code) : 'empty'}${cellFlag(c) ? ' f' : ''}" aria-label="${esc(r.name)} ${d + 1}일 ${esc(code || '빈칸')}">${code ? esc(code) : '·'}</button></td>`;
+    }
+    h += '</tr>';
+  });
+  $('#gridBox').innerHTML = h + '</tbody></table>';
+  renderMeOptions(); renderStats();
+}
+function renderMeOptions() {
+  const cur = $('#rvMe').value || S.me;
+  const names = A.people.filter(r => r.include).map(r => r.name);
+  $('#rvMe').innerHTML = `<option value="">내 이름 선택</option>` + names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+function openReview() { fillYM(); renderRvMsg(); renderClusters(); renderGrid(); show('review'); }
+
+$('#rvY').addEventListener('change', () => { renderRvMsg(); renderGrid(); });
+$('#rvM').addEventListener('change', () => { renderRvMsg(); renderGrid(); });
+$('#clus').addEventListener('change', e => {
+  const i = e.target.dataset.k; if (i == null) return;
+  const k = A.clusters[+i]; k.code = e.target.value.trim(); k.ok = true;
+  e.target.closest('.clr').classList.remove('bad');
+  renderGrid();
+});
+$('#gridBox').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.inc != null) { A.people[+t.dataset.inc].include = t.checked; t.closest('tr').classList.toggle('x', !t.checked); renderMeOptions(); renderStats(); }
+});
+$('#gridBox').addEventListener('click', e => {
+  const nb = e.target.closest('[data-name]');
+  if (nb) { openNameSheet(+nb.dataset.name); return; }
+  const b = e.target.closest('button[data-r]'); if (b) openCellSheet(+b.dataset.r, +b.dataset.d);
+});
+function openCellSheet(ri, d) {
+  const r = A.people[ri], c = r.cells[d], cur = cellCode(c), {y, m} = rvYM();
+  const codes = [...new Set([...A.clusters.filter(k => k.ok).map(k => k.code).filter(Boolean), 'D', 'E', 'N', 'MD', 'OF', '연', '반'])];
+  openSheet({
+    title: `${r.name} · ${m}월 ${d + 1}일 (${WD[new Date(y, m - 1, d + 1).getDay()]})`,
+    body: `<div class="cmp"><div><img src="${cropURL(c.x0, r.y0, c.x1, r.y1, 64)}" alt="원본 칸">캡처 원본</div><div><span class="now">${cur ? chip(cur) : '<span class="code k-off">빈칸</span>'}</span>지금 읽은 값</div></div>
+      <div class="sec">코드 고르기</div>
+      <div class="opts">${codes.map(x => `<button data-set="${esc(x)}" class="${kc(x)}${x === cur ? ' on' : ''}">${esc(x)}</button>`).join('')}<button data-set="" class="k-off${!cur ? ' on' : ''}">빈칸</button></div>
+      <div class="own"><input class="field" type="text" id="ownCode" placeholder="목록에 없으면 직접 입력" aria-label="직접 입력"><button class="btn pri" id="ownOk">적용</button></div>`,
+  });
+  const apply = v => { c.ov = v; closeSheet(); renderGrid(); };
+  $('#shB').onclick = ev => { const s = ev.target.closest('[data-set]'); if (s) apply(s.dataset.set); if (ev.target.id === 'ownOk' && $('#ownCode').value.trim()) apply($('#ownCode').value.trim()); };
+}
+function openNameSheet(ri) {
+  const r = A.people[ri];
+  openSheet({
+    title: '이름 확인',
+    sub: r.nameFixed ? `'${r.nameFixed}'(으)로 읽은 것을 자동으로 고쳤어요.` : '',
+    body: `<div class="cmp" style="grid-template-columns:minmax(0,1fr)"><div>${r.nameImg ? `<img src="${r.nameImg}" alt="원본 이름" style="height:56px">` : ''}캡처 원본</div></div>
+      <div class="sec">이름</div><input class="field" type="text" id="nmIn" value="${esc(r.name)}" aria-label="이름">
+      <label class="sw"><input type="checkbox" id="nmInc" ${r.include ? 'checked' : ''}>이 줄을 근무표에 넣기</label>`,
+    foot: `<button class="btn" data-close>취소</button><button class="btn pri" id="nmOk">적용</button>`,
+  });
+  $('#nmOk').onclick = () => {
+    const v = $('#nmIn').value.trim(); if (v) { r.name = v; r.nameFixed = ''; }
+    r.include = $('#nmInc').checked; closeSheet(); renderGrid();
+  };
+}
+$('#rvCancel').addEventListener('click', () => { if (Object.keys(S.months).length) openMain(); else show('start'); });
+$('#rvSave').addEventListener('click', () => {
+  const {y, m} = rvYM(), n = rvDays();
+  const people = A.people.filter(r => r.include).map(r => {
+    const codes = {};
+    for (let d = 0; d < n; d++) { const v = cellCode(r.cells[d]); if (v) codes[d + 1] = v; }
+    return {name: r.name, group: r.group, codes};
+  });
+  const key = `${y}-${pad(m)}`;
+  S.months[key] = {y, m, people, saved: Date.now()};
+  S.cur = key;
+  if ($('#rvMe').value) S.me = $('#rvMe').value;
+  save(); openMain();
+});
+
+/* ================= 메인 달력 ================= */
+function curMonth() { return S.months[S.cur]; }
+function openMain() {
+  const keys = Object.keys(S.months).sort();
+  if (!keys.length) { show('start'); return; }
+  if (!S.months[S.cur]) S.cur = keys[keys.length - 1];
+  show('main'); renderMain();
+}
+function renderMain() {
+  const keys = Object.keys(S.months).sort(), i = keys.indexOf(S.cur), M = curMonth();
+  $('#mLabel').textContent = `${M.y}년 ${M.m}월`;
+  $('#mPrev').disabled = i <= 0; $('#mNext').disabled = i >= keys.length - 1;
+  if (!M.people.some(p => p.name === S.me)) S.me = '';
+  $('#meSel').innerHTML = `<option value="">이름을 고르세요</option>` + M.people.map(p => `<option ${p.name === S.me ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  $('#meAv').textContent = S.me ? [...S.me][0] : '?';
+  $('#calT').textContent = `${M.m}월 근무`;
+  renderCal();
+}
+$('#mPrev').addEventListener('click', () => { const k = Object.keys(S.months).sort(), i = k.indexOf(S.cur); if (i > 0) { S.cur = k[i - 1]; save(); renderMain(); } });
+$('#mNext').addEventListener('click', () => { const k = Object.keys(S.months).sort(), i = k.indexOf(S.cur); if (i < k.length - 1) { S.cur = k[i + 1]; save(); renderMain(); } });
+$('#meSel').addEventListener('change', e => { S.me = e.target.value; save(); renderMain(); });
+
+function dayGroups(M, d) {
+  const g = {};
+  for (const p of M.people) { const c = p.codes[d]; if (!c) continue; (g[c] = g[c] || []).push(p); }
+  return g;
+}
+function codeRank(c) { const i = ORDER.indexOf(norm(c)); return isExcluded(c) ? 200 : (i >= 0 ? i : (norm(c) === '반' ? 100 : 50)); }
+function renderCal() {
+  const M = curMonth(), me = M.people.find(p => p.name === S.me);
+  const first = new Date(M.y, M.m - 1, 1).getDay(), n = dim(M.y, M.m), t = new Date();
+  let h = [...WD].map((w, i) => `<div class="h${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div class="d e"></div>';
+  for (let d = 1; d <= n; d++) {
+    const w = new Date(M.y, M.m - 1, d).getDay();
+    const today = t.getFullYear() === M.y && t.getMonth() + 1 === M.m && t.getDate() === d;
+    const code = me ? me.codes[d] || '' : '';
+    h += `<button class="d ${kc(code)}${today ? ' today' : ''}${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}" data-day="${d}" aria-label="${M.m}월 ${d}일 ${esc(code)}"><span class="n">${d}</span><span class="cd">${esc(code)}</span></button>`;
+  }
+  $('#cal').innerHTML = h;
+  // 요약
+  if (me) {
+    const cnt = {}; let off = 0;
+    Object.values(me.codes).forEach(c => { if (isExcluded(c)) off++; else cnt[c] = (cnt[c] || 0) + 1; });
+    const tiles = Object.keys(cnt).sort((a, b) => codeRank(a) - codeRank(b)).map(c => `<div class="${kc(c)}"><b>${cnt[c]}</b><span>${esc(c)}</span></div>`);
+    tiles.push(`<div class="k-etc"><b>${off}</b><span>휴무</span></div>`);
+    $('#meSum').innerHTML = tiles.join('');
+  } else $('#meSum').innerHTML = `<div class="k-etc" style="grid-column:1/-1"><span>이름을 고르면 내 근무가 달력에 색으로 표시됩니다.</span></div>`;
+}
+$('#cal').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) openDay(+b.dataset.day); });
+
+function openDay(d) {
+  const M = curMonth(), n = dim(M.y, M.m), me = M.people.find(p => p.name === S.me);
+  const g = dayGroups(M, d), myCode = me ? me.codes[d] || '' : '';
+  const dt = new Date(M.y, M.m - 1, d);
+  const work = Object.keys(g).filter(c => !isExcluded(c)).sort((a, b) => (a === myCode ? -1 : b === myCode ? 1 : codeRank(a) - codeRank(b)));
+  const rest = Object.keys(g).filter(c => isExcluded(c)).sort();
+  const person = p => `<span class="p${me && p.name === me.name ? ' self' : ''}">${esc(p.name)}${p.group ? `<small>${esc(p.group)}</small>` : ''}</span>`;
+  let body = '';
+  if (me) {
+    if (myCode && !isExcluded(myCode)) {
+      const sd = shiftOf(myCode), tm = sd && sd.start && sd.end ? `${sd.start} ~ ${sd.end}` : '근무 시간 미설정';
+      const mates = g[myCode].filter(p => p.name !== me.name);
+      body += `<div class="mine ${kc(myCode)}"><span class="big">${esc(myCode)}</span><div><b>${esc(titleOf(myCode))}</b><span>${esc(tm)}</span></div></div>`
+        + `<div class="sec">같이 근무하는 사람 ${mates.length}명</div><div class="ppl">${mates.length ? mates.map(person).join('') : '<span class="p mute">혼자 근무</span>'}</div>`;
+    } else body += `<div class="mine k-off"><span class="big">${myCode ? esc(myCode) : '–'}</span><div><b>쉬는 날</b><span>${esc(me.name)}님은 이날 근무가 없어요</span></div></div>`;
+  }
+  body += `<div class="sec">그날 전체 근무</div>`;
+  body += work.length ? `<div class="rows">${work.map(c => `<div class="row${c === myCode ? ' me' : ''}">${chip(c)}<div class="ppl">${g[c].map(person).join('')}</div></div>`).join('')}</div>` : '<p class="muted">근무 기록이 없습니다.</p>';
+  if (rest.length) body += `<div class="sec">쉬는 사람</div><div class="rows">${rest.map(c => `<div class="row">${chip(c)}<div class="ppl">${g[c].map(p => `<span class="p mute">${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</div>`;
+  openSheet({
+    title: `${M.m}월 ${d}일 ${WD[dt.getDay()]}요일`,
+    tools: `<button class="ib" id="dPrev" aria-label="전날" ${d <= 1 ? 'disabled' : ''}>${IC.l}</button><button class="ib" id="dNext" aria-label="다음 날" ${d >= n ? 'disabled' : ''}>${IC.r}</button>`,
+    body,
+    foot: me && myCode && !isExcluded(myCode) ? `<a class="btn" style="text-decoration:none" href="${esc(gcalLink(M, me, d))}" target="_blank" rel="noopener">${IC.cal}구글 캘린더에 이 날 추가</a>` : '',
+  });
+  $('#dPrev').onclick = () => d > 1 && openDay(d - 1);
+  $('#dNext').onclick = () => d < n && openDay(d + 1);
+}
+/* ================= 캘린더 일정 ================= */
+function tparse(s) { const r = String(s || '').match(/^(\d{1,2}):?(\d{2})$/); return r && +r[1] <= 24 && +r[2] < 60 ? [+r[1], +r[2]] : null; }
+function eventInfo(M, p, d) {
+  const code = p.codes[d], sd = shiftOf(code), g = dayGroups(M, d);
+  const st = sd && tparse(sd.start), en = sd && tparse(sd.end);
+  const mates = g[code].filter(x => x.name !== p.name).map(x => x.name);
+  const others = Object.keys(g).filter(c => c !== code && !isExcluded(c)).sort((a, b) => codeRank(a) - codeRank(b)).map(c => `${c}: ${g[c].map(x => x.name).join(', ')}`);
+  const desc = `같이 근무(${code}): ${mates.join(', ') || '없음'}` + (others.length ? '\n' + others.join('\n') : '');
+  let s = null, e = null;
+  if (st && en) {
+    s = new Date(M.y, M.m - 1, d, st[0], st[1]); e = new Date(M.y, M.m - 1, d, en[0], en[1]);
+    if (e <= s) e.setDate(e.getDate() + 1);
+  }
+  return {code, title: titleOf(code), desc, s, e, alarm: sd && +sd.alarm > 0 ? +sd.alarm : 0};
+}
+const fmtD = dt => `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}`;
+const fmtT = dt => `${fmtD(dt)}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+function gcalLink(M, p, d) {
+  const ev = eventInfo(M, p, d);
+  const day = new Date(M.y, M.m - 1, d), nx = new Date(M.y, M.m - 1, d + 1);
+  const dates = ev.s ? `${fmtT(ev.s)}/${fmtT(ev.e)}` : `${fmtD(day)}/${fmtD(nx)}`;
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.title)
+    + '&dates=' + dates + '&ctz=Asia%2FSeoul&details=' + encodeURIComponent(ev.desc);
+}
+function icsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+function fold(line) {
+  const enc = new TextEncoder(); if (enc.encode(line).length <= 75) return line;
+  let out = '', n = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 75) { out += '\r\n '; n = 1; } out += ch; n += b; }
+  return out;
+}
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
+function buildIcs(M, p, from, to) {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DutyCalendar//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:근무', 'X-WR-TIMEZONE:Asia/Seoul',
+    'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE'];
+  const now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const seq = Math.floor((now - new Date(2024, 0, 1)) / 60000), key = hash(p.name);
+  let n = 0;
+  for (let d = from; d <= to; d++) {
+    const code = p.codes[d]; if (!code || isExcluded(code)) continue;
+    const ev = eventInfo(M, p, d), day = new Date(M.y, M.m - 1, d);
+    L.push('BEGIN:VEVENT', `UID:${fmtD(day)}-${key}@duty-calendar`, `DTSTAMP:${stamp}`, `SEQUENCE:${seq}`, 'SUMMARY:' + icsEsc(ev.title), 'DESCRIPTION:' + icsEsc(ev.desc));
+    if (ev.s) L.push(`DTSTART;TZID=Asia/Seoul:${fmtT(ev.s)}`, `DTEND;TZID=Asia/Seoul:${fmtT(ev.e)}`);
+    else L.push(`DTSTART;VALUE=DATE:${fmtD(day)}`, `DTEND;VALUE=DATE:${fmtD(new Date(M.y, M.m - 1, d + 1))}`);
+    L.push('TRANSP:OPAQUE');
+    if (ev.s && ev.alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(ev.title), `TRIGGER:-PT${ev.alarm}M`, 'END:VALARM');
+    L.push('END:VEVENT'); n++;
+  }
+  L.push('END:VCALENDAR');
+  return {text: L.map(fold).join('\r\n') + '\r\n', n};
+}
+
+/* ================= 폰 캘린더 파일 받기 ================= */
+$('#icsBtn').addEventListener('click', () => {
+  const M = curMonth(), me = M.people.find(p => p.name === S.me);
+  if (!me) {
+    openSheet({title: '이름을 먼저 골라 주세요', body: '<p class="muted" style="margin:0">위쪽에서 내 이름을 고르면 내 근무만 캘린더 파일로 만듭니다.</p>', foot: '<button class="btn pri" data-close>확인</button>'});
+    return;
+  }
+  const n = dim(M.y, M.m), t = new Date();
+  const opt = (sel) => Array.from({length: n}, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>${M.m}월 ${i + 1}일</option>`).join('');
+  const startDay = t.getFullYear() === M.y && t.getMonth() + 1 === M.m ? t.getDate() : 1;
+  openSheet({
+    title: '폰 캘린더에 넣기',
+    sub: `${me.name}님의 ${M.y}년 ${M.m}월 근무`,
+    body: `<div class="seg" role="group" aria-label="기간"><button aria-pressed="true" data-mode="all">한 달 전체</button><button aria-pressed="false" data-mode="part">바뀐 날짜만</button></div>
+      <div class="range hide" id="rg"><select class="field" id="fromD" aria-label="시작일">${opt(startDay)}</select><span>~</span><select class="field" id="toD" aria-label="종료일">${opt(n)}</select></div>
+      <div class="sec">알아두세요</div>
+      <ul class="info"><li>쉬는 날(${esc(exList().join(', '))})은 넣지 않아요.</li><li>일정 메모에 그날 같이 근무하는 사람이 들어가요.</li><li>근무가 바뀌면 '바뀐 날짜만'으로 다시 받으세요. 아이폰·삼성 캘린더는 예전 일정을 직접 지워야 할 수 있어요.</li></ul>
+      <div class="res" id="icsMsg"></div>`,
+    foot: `<button class="btn pri" id="doIcs">${IC.up}파일 받기</button>`,
+  });
+  let mode = 'all';
+  $('#shB').onclick = e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#rg').classList.toggle('hide', mode === 'all');
+  };
+  $('#doIcs').onclick = async () => {
+    let f = 1, to = n;
+    if (mode === 'part') { f = +$('#fromD').value; to = Math.max(f, +$('#toD').value); }
+    const r = buildIcs(M, me, f, to);
+    const box = $('#icsMsg');
+    if (!r.n) { box.innerHTML = `<div class="msg warn">${IC.warn}<span>이 기간에는 넣을 근무가 없어요.</span></div>`; return; }
+    const name = `${me.name}_${M.y}-${pad(M.m)}${f === 1 && to === n ? '' : `_${f}-${to}일`}.ics`.replace(/[^\p{L}\p{N} ._-]/gu, '');
+    const res = await saveFile(name, r.text);
+    box.innerHTML = res === 'ok' ? `<div class="msg ok">${IC.ok}<span>일정 ${r.n}개를 담은 파일을 저장했어요. 파일을 열어 캘린더에 추가하세요.</span></div>`
+      : res === 'none' ? `<div class="msg warn">${IC.warn}<span>이 화면에서는 파일 저장이 막혀 있어요. 날짜를 눌러 '구글 캘린더에 이 날 추가'를 쓰거나, 따로 올린 주소에서 열어 주세요.</span></div>`
+      : `<div class="msg warn">${IC.warn}<span>저장이 취소됐거나 실패했어요.</span></div>`;
+  };
+});
+
+/* ================= 근무 시간 설정 ================= */
+function openSettings() {
+  const alarms = [['', '알림 없음'], ['10', '10분 전'], ['30', '30분 전'], ['60', '1시간 전'], ['90', '1시간 30분 전'], ['120', '2시간 전']];
+  const row = s => `<div class="srow">
+      <div class="l1"><input class="field cin" type="text" value="${esc(s.code)}" data-f="code" aria-label="코드" placeholder="코드"><input class="field" type="text" value="${esc(s.title)}" data-f="title" aria-label="캘린더에 표시할 이름" placeholder="캘린더에 표시할 이름"><button class="ib" data-del aria-label="이 근무 지우기">${IC.trash}</button></div>
+      <div class="l2"><input class="field" type="time" value="${esc(s.start)}" data-f="start" aria-label="시작 시간"><span>~</span><input class="field" type="time" value="${esc(s.end)}" data-f="end" aria-label="종료 시간"></div>
+      <div class="l3"><span>알림</span><select class="field" data-f="alarm" aria-label="알림">${alarms.map(([v, l]) => `<option value="${v}" ${String(s.alarm || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    </div>`;
+  const all = [...new Set([...S.settings.shifts.map(x => x.code), ...Object.values(S.months).flatMap(M => M.people.flatMap(p => Object.values(p.codes))), 'OF', '연'].map(c => String(c).trim()).filter(Boolean))];
+  const ex = exList();
+  openSheet({
+    title: '근무 시간 설정',
+    sub: '시간을 비워두면 하루 종일 일정으로 들어가요',
+    body: `<div id="stRows">${S.settings.shifts.map(row).join('')}</div>
+      <button class="add" id="stAdd">+ 근무 추가</button>
+      <p class="hintb">종료가 시작보다 이르면 다음 날 끝나는 근무(N 등)로 처리해요. 알림은 시간이 있는 근무에만 걸려요.</p>
+      <div class="sec" style="margin-top:22px">캘린더에 넣을 코드</div>
+      <div class="tg" id="stTg">${all.map(c => `<button aria-pressed="${!ex.includes(norm(c))}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`,
+    foot: `<button class="btn" data-close>취소</button><button class="btn pri" id="stSave">저장</button>`,
+  });
+  $('#shB').onclick = e => {
+    if (e.target.id === 'stAdd') { $('#stRows').insertAdjacentHTML('beforeend', row({code: '', title: '', start: '', end: '', alarm: ''})); return; }
+    const del = e.target.closest('[data-del]'); if (del) { del.closest('.srow').remove(); return; }
+    const t = e.target.closest('[data-c]'); if (t) t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true');
+  };
+  $('#stSave').onclick = () => {
+    S.settings.shifts = [...document.querySelectorAll('#stRows .srow')].map(r => {
+      const o = {}; r.querySelectorAll('[data-f]').forEach(i => o[i.dataset.f] = i.value.trim()); return o;
+    }).filter(o => o.code);
+    const shown = [...document.querySelectorAll('#stTg [data-c]')];
+    const off = shown.filter(b => b.getAttribute('aria-pressed') !== 'true').map(b => norm(b.dataset.c));
+    const keep = ex.filter(c => !shown.some(b => norm(b.dataset.c) === c));   // 목록에 안 보인 기존 제외 코드는 유지
+    S.settings.exclude = [...new Set([...off, ...keep])].join(', ');
+    save(); closeSheet(); if (curMonth()) renderMain();
+  };
+}
+$('#setBtn').addEventListener('click', openSettings);
+
+/* ================= 메뉴 ================= */
+$('#menuBtn').addEventListener('click', () => {
+  const M = curMonth();
+  openSheet({
+    title: '메뉴',
+    body: `<div class="menu">
+      <button id="mNew">${IC.up}새 근무표 캡처 올리기<span class="ch">${IC.r}</span></button>
+      <button id="mSet">${IC.clock}근무 시간 설정<span class="ch">${IC.r}</span></button>
+      ${installEvt ? `<button id="mInst">${IC.up}홈 화면에 앱으로 설치<span class="ch">${IC.r}</span></button>` : ''}
+      <button id="mDel" class="danger">${IC.trash}${M ? `${M.m}월 근무표 지우기` : '근무표 지우기'}<span class="ch">${IC.r}</span></button></div>`,
+  });
+  $('#mNew').onclick = () => { closeSheet(); $('#fileM').click(); };
+  $('#mSet').onclick = () => { closeSheet(); openSettings(); };
+  if ($('#mInst')) $('#mInst').onclick = () => { closeSheet(); doInstall(); };
+  $('#mDel').onclick = () => openSheet({
+    title: `${M.m}월 근무표를 지울까요?`,
+    body: '<p class="muted" style="margin:0">이 폰에 저장된 이 달 근무표만 지워져요. 다시 보려면 캡처를 다시 올려야 해요.</p>',
+    foot: `<button class="btn" data-close>취소</button><button class="btn pri" id="mDelOk" style="background:var(--warn);border-color:var(--warn)">지우기</button>`,
+  }) || ($('#mDelOk').onclick = () => { delete S.months[S.cur]; S.cur = ''; save(); closeSheet(); openMain(); });
+});
+
+/* ================= 파일 올리기 ================= */
+async function handleFile(f) {
+  if (!f || !/^image\//.test(f.type)) return;
+  closeSheet();
+  try { await analyze(f); openReview(); }
+  catch (e) {
+    show(Object.keys(S.months).length ? 'main' : 'start');
+    openSheet({
+      title: '근무표를 읽지 못했어요',
+      sub: String(e.message || e),
+      body: `<ul class="info"><li>근무자 이름부터 31일까지 표 전체가 나오게 캡처해 주세요.</li><li>엑셀의 '페이지 나누기 미리 보기'가 아닌 '기본' 보기로 캡처하면 더 잘 읽혀요.</li><li>카톡으로 받을 땐 '원본'으로 받아 주세요.</li></ul>`,
+      foot: '<button class="btn pri" data-close>확인</button>',
+    });
+  }
+  $('#file').value = '';
+}
+$('#file').addEventListener('change', e => handleFile(e.target.files[0]));
+$('#fileM').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) handleFile(it.getAsFile()); });
+
+/* ================= 앱 설치 (크롬) ================= */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').classList.remove('hide'); });
+window.addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').classList.add('hide'); });
+async function doInstall() {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch (e) {}
+  installEvt = null; $('#installBtn').classList.add('hide');
+}
+$('#installBtn').addEventListener('click', doInstall);
+if (!window.claude && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+openMain();
+}
+</script>
+</body>
+</html>
