@@ -506,7 +506,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v6';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v7';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -1672,7 +1672,7 @@ async function doInstall() {
 $('#installBtn').addEventListener('click', doInstall);
 /* ================= 새 버전 알림 ================= */
 // 앱으로 돌아올 때마다 새 버전을 확인하고, 새 버전이 준비되면 위쪽에 '업데이트' 알림을 띄움
-function showUpdate() {
+function showUpdate(v) {
   if ($('#upd')) return;
   const el = document.createElement('div');
   el.id = 'upd'; el.setAttribute('role', 'alert');
@@ -1682,13 +1682,30 @@ function showUpdate() {
     <button class="later" id="updLater">나중에</button>`;
   document.body.appendChild(el);
   $('#updGo').onclick = () => location.reload();
-  $('#updLater').onclick = () => el.remove();
+  $('#updLater').onclick = () => { try { sessionStorage.setItem('dutycal.updLater', v); } catch (e) {} el.remove(); };
+}
+// 서비스 워커에게 버전을 물어봐서, 지금 화면(APP_VER)보다 새 버전일 때만 알림
+// (화면은 인터넷에서 새로 받아오므로, 서비스 워커만 바뀌었다고 알리면 이미 최신인데도 알림이 뜸)
+function askVer(sw) {
+  return new Promise(res => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => res(e.data);
+    try { sw.postMessage('ver', [ch.port2]); } catch (e) { res(null); }
+    setTimeout(() => res(null), 3000);
+  });
+}
+async function checkVer() {
+  const c = navigator.serviceWorker.controller; if (!c) return;
+  const v = await askVer(c);
+  let later = null; try { later = sessionStorage.getItem('dutycal.updLater'); } catch (e) {}
+  if (v && v !== APP_VER && v !== later) showUpdate(v);
+  else if (v === APP_VER && $('#upd')) $('#upd').remove();
 }
 if (!window.claude && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  const had = !!navigator.serviceWorker.controller;   // 처음 설치할 때는 알리지 않음
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) showUpdate(); });
+  navigator.serviceWorker.addEventListener('controllerchange', checkVer);
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const check = () => reg.update().catch(() => {});
+    checkVer();
+    const check = () => reg.update().then(checkVer).catch(() => {});
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
     setInterval(check, 30 * 60 * 1000);
   }).catch(() => {});
