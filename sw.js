@@ -1,7 +1,7 @@
 /* 내 근무표 - 오프라인용 서비스 워커
    화면 파일은 인터넷이 되면 새 버전을 받고, 안 되면 저장해 둔 것을 씁니다.
    글자 인식 엔진 파일은 처음 받은 것을 계속 씁니다. */
-const VER = 'v10';                    // 화면을 고치면 이 값과 index.html의 APP_VER를 같이 올리기
+const VER = 'v11';                    // 화면을 고치면 이 값과 index.html의 APP_VER를 같이 올리기
 const ENGINE_VER = '1';              // 글자 인식 엔진을 바꿀 때만 올리기 (12MB를 다시 받음)
 const SHELL = 'duty-shell-' + VER, ENGINE = 'duty-engine-' + ENGINE_VER;
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
