@@ -318,6 +318,7 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 <section id="main" class="hide"><div class="wrap mgrid">
   <div class="card a-who">
     <div class="who"><div class="av" id="meAv">?</div><div><label for="meSel">누구의 근무를 볼까요?</label><select id="meSel" class="field"></select></div></div>
+    <div id="meWarn"></div>
     <div class="sum" id="meSum"></div>
   </div>
   <div class="card a-cal">
@@ -578,7 +579,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v11';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v12';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -1368,13 +1369,31 @@ function openMain() {
   if (!S.months[S.cur]) S.cur = keys[keys.length - 1];
   show('main'); renderMain();
 }
+function renderMeWarn(M, here) {
+  const box = $('#meWarn');
+  if (!S.me || here) { box.innerHTML = ''; return; }
+  // 비슷한 이름(1~2글자 차이) 찾기: 캡처에서 이름이 조금 다르게 읽힌 경우
+  const near = M.people.map(p => ({p, d: lev(p.name, S.me)})).filter(x => x.d <= 2 && Math.abs(x.p.name.length - S.me.length) <= 1).sort((a, b) => a.d - b.d).slice(0, 3);
+  box.innerHTML = `<div class="msg warn" style="margin-top:14px">${IC.warn}<span>${M.m}월 근무표에서 '${esc(S.me)}'님을 찾지 못했어요. 위에서 이름을 고르거나, 이름이 다르게 읽혔다면 고쳐 주세요.`
+    + (near.length ? `<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${near.map(x => `<button class="btn sm" data-fixname="${esc(x.p.name)}" style="min-height:36px;font-size:14px">'${esc(x.p.name)}' → '${esc(S.me)}'로 고치기</button>`).join('')}</span>` : '')
+    + `</span></div>`;
+}
+$('#meWarn').addEventListener('click', e => {
+  const b = e.target.closest('[data-fixname]'); if (!b) return;
+  const M = curMonth(), old = b.dataset.fixname;
+  if (M.people.some(p => p.name === S.me)) return;
+  M.people.forEach(p => { if (p.name === old) p.name = S.me; });   // 이 달에서만 고침 (다른 달에는 원래 이름이 맞음)
+  save(); renderMain();
+});
 function renderMain() {
   const keys = Object.keys(S.months).sort(), i = keys.indexOf(S.cur), M = curMonth();
   $('#mLabel').textContent = `${M.y}년 ${M.m}월`;
   $('#mPrev').disabled = i <= 0; $('#mNext').disabled = i >= keys.length - 1;
-  if (!M.people.some(p => p.name === S.me)) S.me = '';
+  // 이 달에 내 이름이 없어도 선택은 지우지 않음 (다른 달·일정은 그대로), 대신 안내
+  const here = M.people.some(p => p.name === S.me);
   $('#meSel').innerHTML = `<option value="">이름을 고르세요</option>` + M.people.map(p => `<option ${p.name === S.me ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-  $('#meAv').textContent = S.me ? [...S.me][0] : '?';
+  $('#meAv').textContent = S.me && here ? [...S.me][0] : '?';
+  renderMeWarn(M, here);
   $('#calT').textContent = `${M.m}월 근무`;
   if (!selDay || selDay > dim(M.y, M.m) || renderMain.last !== S.cur) selDay = defaultDay(M);
   renderMain.last = S.cur;
