@@ -487,11 +487,11 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 <style>
 /* ===== 오늘 날짜 표시 ===== */
 .d.today{position:relative}
-.td-border .d.today{outline:var(--td-w,3px) var(--td-s,solid) var(--td-a,var(--pt));outline-offset:1px}
-.td-glow .d.today{box-shadow:0 0 0 1px color-mix(in srgb,var(--td-a,var(--pt)) 40%,transparent),0 0 14px 3px color-mix(in srgb,var(--td-a,var(--pt)) 45%,transparent)}
+.td-border .d.today{outline:var(--td-w,3px) var(--td-s,solid) var(--td-a,var(--pt));outline-offset:calc(var(--td-w,3px) * -1);border-color:transparent;padding:calc(var(--td-w,3px) - 1px);gap:1px}
+.td-glow .d.today{box-shadow:0 0 8px 0 color-mix(in srgb,var(--td-a,var(--pt)) 55%,transparent)}
 .td-label .d.today::before{content:var(--td-l,'오늘');position:absolute;top:100%;margin-top:2px;left:50%;transform:translateX(-50%);z-index:1;padding:1px 6px;border-radius:99px;background:var(--td-a,var(--pt));color:var(--td-f,var(--pt-ink));font:800 10px/1.4 Pretendard,sans-serif;white-space:nowrap;letter-spacing:0}
 .td-label .cal{row-gap:20px}
-.td-label.td-border .d.today::before{margin-top:calc(var(--td-w,3px) - 1px)}
+.td-label.td-border .d.today::before{margin-top:2px}
 .g th.tdc{color:var(--td-a,var(--pt));font-weight:800}
 .g th.tdc,.g td.tdc{background:color-mix(in srgb,var(--td-a,var(--pt)) 10%,transparent)}
 #todayT.tdt{color:var(--td-a,var(--pt))}
@@ -595,7 +595,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v14';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v15';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
