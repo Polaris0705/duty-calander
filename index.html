@@ -299,7 +299,7 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 .d .cd{font-weight:800;font-size:clamp(14px,4.2vw,18px);line-height:1.1;letter-spacing:-.02em;min-height:1.1em}
 .d.k-off .cd{font-weight:700;font-size:14px}
 .d.sun .n{color:var(--sun)}.d.sat .n{color:var(--sat)}
-.d.today .n{background:var(--pt);color:var(--pt-ink)}
+.td-circle .d.today .n{background:var(--td-a,var(--pt));color:var(--td-f,var(--pt-ink))}
 .d.sel{border-color:var(--pt)}
 .d.e{background:transparent;border:0}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -485,6 +485,20 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 }
 </style>
 <style>
+/* ===== 오늘 날짜 표시 ===== */
+.d.today{position:relative}
+.td-border .d.today{outline:var(--td-w,3px) solid var(--td-a,var(--pt));outline-offset:1px}
+.td-glow .d.today{box-shadow:0 0 0 1px color-mix(in srgb,var(--td-a,var(--pt)) 40%,transparent),0 0 14px 3px color-mix(in srgb,var(--td-a,var(--pt)) 45%,transparent)}
+.td-label .d.today::before{content:var(--td-l,'오늘');position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:1;padding:1px 6px;border-radius:99px;background:var(--td-a,var(--pt));color:var(--td-f,var(--pt-ink));font:800 10px/1.4 Pretendard,sans-serif;white-space:nowrap;letter-spacing:0}
+.g th.tdc{color:var(--td-a,var(--pt));font-weight:800}
+.g th.tdc,.g td.tdc{background:color-mix(in srgb,var(--td-a,var(--pt)) 10%,transparent)}
+#todayT.tdt{color:var(--td-a,var(--pt))}
+.tdp{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;padding:18px 12px 14px;border-radius:16px;background:var(--sub);margin-bottom:6px}
+.tdp .d{min-height:70px;aspect-ratio:auto;pointer-events:none}
+.tdsw{display:grid;gap:2px}
+.tdsw .sw{min-height:44px}
+</style>
+<style>
 /* ===== 코드 서식: 채우기 방식 ===== */
 .m-fill.d,.m-fill.cc,.m-fill.code,.m-fill.mine,.sum .m-fill,.opts .m-fill{background:var(--f)}
 .m-text.d,.m-outline.d{background:var(--bg)}
@@ -579,7 +593,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v12';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v13';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -1457,6 +1471,7 @@ function renderToday() {
   if (!M) { card.classList.add('hide'); return; }
   card.classList.remove('hide');
   $('#todayT').textContent = `오늘 근무 현황 · ${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]})`;
+  $('#todayT').classList.add('tdt');
   $('#todayB').innerHTML = dayBody(M, t.getDate()).body;
 }
 $('#todayMore').addEventListener('click', () => {
@@ -1804,14 +1819,17 @@ function renderEdit() {
   const M = curMonth(), n = dim(M.y, M.m);
   $('#edT').textContent = `${M.y}년 ${M.m}월 근무표 수정`;
   let h = '<table class="g"><thead><tr><th class="nm">이름</th>';
-  for (let d = 1; d <= n; d++) { const w = new Date(M.y, M.m - 1, d).getDay(); h += `<th class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">${d}<br>${WD[w]}</th>`; }
+  const tn = new Date(), tday = tn.getFullYear() === M.y && tn.getMonth() + 1 === M.m ? tn.getDate() : 0;
+  for (let d = 1; d <= n; d++) { const w = new Date(M.y, M.m - 1, d).getDay(); h += `<th class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}${d === tday ? ' tdc' : ''}">${d === tday ? '오늘<br>' : ''}${d}<br>${WD[w]}</th>`; }
   h += '</tr></thead><tbody>';
   M.people.forEach((p, pi) => {
     h += `<tr><td class="nm"><div class="nmb" style="grid-template-columns:78px"><button data-ren="${pi}">${esc(p.name)}</button></div></td>`;
-    for (let d = 1; d <= n; d++) { const c = p.codes[d] || ''; h += `<td><button data-ep="${pi}" data-ed="${d}" class="cc ${c ? kc(c) : 'empty'}" aria-label="${esc(p.name)} ${d}일 ${esc(c || '빈칸')}">${c ? esc(lab(c)) : '·'}</button></td>`; }
+    for (let d = 1; d <= n; d++) { const c = p.codes[d] || ''; h += `<td${d === tday ? ' class="tdc"' : ''}><button data-ep="${pi}" data-ed="${d}" class="cc ${c ? kc(c) : 'empty'}" aria-label="${esc(p.name)} ${d}일 ${esc(c || '빈칸')}">${c ? esc(lab(c)) : '·'}</button></td>`; }
     h += '</tr>';
   });
   $('#edGrid').innerHTML = h + '</tbody></table>';
+  // 오늘 열이 보이게 가로 스크롤
+  const th = $('#edGrid th.tdc'); if (th) { const box = $('#edGrid'); box.scrollLeft = Math.max(0, th.offsetLeft - box.clientWidth / 2); }
 }
 $('#edGrid').addEventListener('click', e => {
   const M = curMonth();
@@ -2038,12 +2056,65 @@ function openTheme() {
       <span class="nm2">${n}<span></span></span></button>`;
   openSheet({title: '테마', sub: '근무 코드 색은 모든 테마에 같이 적용돼요',
     body: `<div class="themes">${THEMES.map(card).join('')}</div>
-      <button class="add" id="toCodes" style="margin-top:14px">근무 코드 표기·색 바꾸기 →</button>`});
+      <button class="add" id="toCodes" style="margin-top:14px">근무 코드 표기·색 바꾸기 →</button>
+      <div class="sec" style="margin-top:24px">오늘 날짜 표시</div>
+      ${todayEditor()}`});
   $('#shB').onclick = e => {
     const b = e.target.closest('[data-th]');
-    if (b) { applyTheme(b.dataset.th); document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
-    if (e.target.id === 'toCodes') openSettings();
+    if (b) { applyTheme(b.dataset.th); document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x === b)); todayPv(); return; }
+    if (e.target.id === 'toCodes') { openSettings(); return; }
+    todayClick(e);
   };
+  todayBind();
+}
+/* ================= 오늘 날짜 표시 설정 ================= */
+const TD_DEF = {circle: true, border: false, label: false, glow: false, color: '', width: 3, text: '오늘'};
+function TD() { return Object.assign({}, TD_DEF, S.settings.today || {}); }
+const TD_COLORS = ['#3b5bfd', '#e0393e', '#f08c00', '#2f9e44', '#8b5cf6', '#e64980', '#0c8599', '#121418'];
+function applyToday() {
+  const t = TD(), b = document.body;
+  b.classList.toggle('td-circle', t.circle); b.classList.toggle('td-border', t.border);
+  b.classList.toggle('td-label', t.label); b.classList.toggle('td-glow', t.glow);
+  const r = document.documentElement.style;
+  if (t.color) { r.setProperty('--td-a', `light-dark(${t.color},color-mix(in srgb,${t.color} 70%,#fff))`); r.setProperty('--td-f', '#fff'); }
+  else { r.removeProperty('--td-a'); r.removeProperty('--td-f'); }
+  r.setProperty('--td-w', (+t.width || 3) + 'px');
+  r.setProperty('--td-l', JSON.stringify(t.text || '오늘'));
+}
+function todayEditor() {
+  const t = TD();
+  const tg = (k, l, d) => `<label class="sw"><input type="checkbox" data-td="${k}" ${t[k] ? 'checked' : ''}><span>${l} <span class="muted" style="font-weight:500;font-size:13px">${d}</span></span></label>`;
+  return `<div class="tdp" id="tdPv"></div>
+    <div class="tdsw">${tg('circle', '날짜 숫자 동그라미', '')}${tg('border', '칸 테두리', '')}${tg('label', '칸 위 라벨', '')}${tg('glow', '칸 빛나기', '')}</div>
+    <div class="sec">강조 색</div>
+    <div class="sw2" id="tdCol">${TD_COLORS.map(c => `<button data-tdc="${c}" aria-pressed="${t.color === c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<button data-tdc="" class="none" aria-pressed="${!t.color}">테마</button><label aria-label="직접 고르기"><input type="color" id="tdPick" value="${t.color || '#3b5bfd'}"></label></div>
+    <div id="tdBw" class="${t.border ? '' : 'dis'}"><div class="sec">테두리 굵기</div><div class="seg3">${[[2, '얇게'], [3, '보통'], [4, '굵게']].map(([v, l]) => `<button data-tdw="${v}" aria-pressed="${+t.width === v}">${l}</button>`).join('')}</div></div>
+    <div id="tdLb" class="${t.label ? '' : 'dis'}"><div class="sec">라벨 글자</div><input class="field" type="text" id="tdText" maxlength="6" value="${esc(t.text)}" placeholder="오늘" aria-label="라벨 글자"></div>`;
+}
+function todayPv() {
+  const box = $('#tdPv'); if (!box) return;
+  const td = new Date(), d0 = td.getDate();
+  box.innerHTML = [[-1, 'E'], [0, 'D'], [1, 'OF']].map(([k, c]) => `<span class="d ${kc(c)}${k === 0 ? ' today' : ''}"><span class="n">${d0 + k}</span><span class="cd">${esc(lab(c))}</span></span>`).join('');
+}
+function setToday(patch) {
+  S.settings.today = Object.assign(TD(), patch); save(); applyToday();
+  const t = TD();
+  document.querySelectorAll('[data-tdc]').forEach(x => x.setAttribute('aria-pressed', (t.color || '') === x.dataset.tdc));
+  document.querySelectorAll('[data-tdw]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.tdw === +t.width));
+  $('#tdBw') && $('#tdBw').classList.toggle('dis', !t.border);
+  $('#tdLb') && $('#tdLb').classList.toggle('dis', !t.label);
+  todayPv();
+  if (curMonth() && !$('#main').classList.contains('hide')) renderToday();
+}
+function todayClick(e) {
+  const c = e.target.closest('[data-tdc]'); if (c) return setToday({color: c.dataset.tdc});
+  const w = e.target.closest('[data-tdw]'); if (w) return setToday({width: +w.dataset.tdw});
+}
+function todayBind() {
+  todayPv();
+  document.querySelectorAll('[data-td]').forEach(x => x.onchange = () => setToday({[x.dataset.td]: x.checked}));
+  $('#tdPick').onchange = e => setToday({color: e.target.value});
+  $('#tdText').oninput = e => setToday({text: e.target.value.trim() || '오늘'});
 }
 const MODES = [['fill', '칸 채우기'], ['text', '글자만'], ['outline', '테두리']];
 const BGS = ['#e2eeff', '#ffefd8', '#ebe5ff', '#daf4ec', '#edf7d4', '#fff4bf', '#ffe1e1', '#fde2ec', '#ddf3f6', '#eceff3', '#f1e4d6', '#ffffff'];
@@ -2062,6 +2133,7 @@ function refreshViews() {
   if (!$('#edit').classList.contains('hide') && curMonth()) renderEdit();
 }
 if (getTheme() !== 'auto') applyTheme(getTheme());
+applyToday();
 fmtCss();
 
 /* ================= 파일 올리기 ================= */
