@@ -487,13 +487,15 @@ table.g{border-collapse:separate;border-spacing:0;font-size:13px}
 <style>
 /* ===== 오늘 날짜 표시 ===== */
 .d.today{position:relative}
-.td-border .d.today{outline:var(--td-w,3px) solid var(--td-a,var(--pt));outline-offset:1px}
+.td-border .d.today{outline:var(--td-w,3px) var(--td-s,solid) var(--td-a,var(--pt));outline-offset:1px}
 .td-glow .d.today{box-shadow:0 0 0 1px color-mix(in srgb,var(--td-a,var(--pt)) 40%,transparent),0 0 14px 3px color-mix(in srgb,var(--td-a,var(--pt)) 45%,transparent)}
-.td-label .d.today::before{content:var(--td-l,'오늘');position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:1;padding:1px 6px;border-radius:99px;background:var(--td-a,var(--pt));color:var(--td-f,var(--pt-ink));font:800 10px/1.4 Pretendard,sans-serif;white-space:nowrap;letter-spacing:0}
+.td-label .d.today::before{content:var(--td-l,'오늘');position:absolute;top:100%;margin-top:2px;left:50%;transform:translateX(-50%);z-index:1;padding:1px 6px;border-radius:99px;background:var(--td-a,var(--pt));color:var(--td-f,var(--pt-ink));font:800 10px/1.4 Pretendard,sans-serif;white-space:nowrap;letter-spacing:0}
+.td-label .cal{row-gap:20px}
+.td-label.td-border .d.today::before{margin-top:calc(var(--td-w,3px) - 1px)}
 .g th.tdc{color:var(--td-a,var(--pt));font-weight:800}
 .g th.tdc,.g td.tdc{background:color-mix(in srgb,var(--td-a,var(--pt)) 10%,transparent)}
 #todayT.tdt{color:var(--td-a,var(--pt))}
-.tdp{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;padding:18px 12px 14px;border-radius:16px;background:var(--sub);margin-bottom:6px}
+.tdp{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;padding:14px 12px 30px;border-radius:16px;background:var(--sub);margin-bottom:6px}
 .tdp .d{min-height:70px;aspect-ratio:auto;pointer-events:none}
 .tdsw{display:grid;gap:2px}
 .tdsw .sw{min-height:44px}
@@ -593,7 +595,7 @@ const WD = '일월화수목금토';
 const pad = n => String(n).padStart(2, '0');
 const dim = (y, m) => new Date(y, m, 0).getDate();
 const KEY = 'dutycal.v1';
-const APP_VER = 'v13';   // sw.js의 VER와 같이 올리기
+const APP_VER = 'v14';   // sw.js의 VER와 같이 올리기
 const ORDER = ['D', 'MD', 'E', 'N'];
 const IC = {
   x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -2068,7 +2070,7 @@ function openTheme() {
   todayBind();
 }
 /* ================= 오늘 날짜 표시 설정 ================= */
-const TD_DEF = {circle: true, border: false, label: false, glow: false, color: '', width: 3, text: '오늘'};
+const TD_DEF = {circle: true, border: false, label: false, glow: false, color: '', width: 3, line: 'solid', text: '오늘'};
 function TD() { return Object.assign({}, TD_DEF, S.settings.today || {}); }
 const TD_COLORS = ['#3b5bfd', '#e0393e', '#f08c00', '#2f9e44', '#8b5cf6', '#e64980', '#0c8599', '#121418'];
 function applyToday() {
@@ -2078,17 +2080,19 @@ function applyToday() {
   const r = document.documentElement.style;
   if (t.color) { r.setProperty('--td-a', `light-dark(${t.color},color-mix(in srgb,${t.color} 70%,#fff))`); r.setProperty('--td-f', '#fff'); }
   else { r.removeProperty('--td-a'); r.removeProperty('--td-f'); }
-  r.setProperty('--td-w', (+t.width || 3) + 'px');
+  // 이중선은 선 두 줄과 사이 틈이 보이도록 조금 더 두껍게
+  r.setProperty('--td-w', ((+t.width || 3) + (t.line === 'double' ? 3 : 0)) + 'px');
+  r.setProperty('--td-s', t.line === 'double' ? 'double' : 'solid');
   r.setProperty('--td-l', JSON.stringify(t.text || '오늘'));
 }
 function todayEditor() {
   const t = TD();
   const tg = (k, l, d) => `<label class="sw"><input type="checkbox" data-td="${k}" ${t[k] ? 'checked' : ''}><span>${l} <span class="muted" style="font-weight:500;font-size:13px">${d}</span></span></label>`;
   return `<div class="tdp" id="tdPv"></div>
-    <div class="tdsw">${tg('circle', '날짜 숫자 동그라미', '')}${tg('border', '칸 테두리', '')}${tg('label', '칸 위 라벨', '')}${tg('glow', '칸 빛나기', '')}</div>
+    <div class="tdsw">${tg('circle', '날짜 숫자 동그라미', '')}${tg('border', '칸 테두리', '')}${tg('label', '칸 아래 라벨', '')}${tg('glow', '칸 빛나기', '')}</div>
     <div class="sec">강조 색</div>
     <div class="sw2" id="tdCol">${TD_COLORS.map(c => `<button data-tdc="${c}" aria-pressed="${t.color === c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<button data-tdc="" class="none" aria-pressed="${!t.color}">테마</button><label aria-label="직접 고르기"><input type="color" id="tdPick" value="${t.color || '#3b5bfd'}"></label></div>
-    <div id="tdBw" class="${t.border ? '' : 'dis'}"><div class="sec">테두리 굵기</div><div class="seg3">${[[2, '얇게'], [3, '보통'], [4, '굵게']].map(([v, l]) => `<button data-tdw="${v}" aria-pressed="${+t.width === v}">${l}</button>`).join('')}</div></div>
+    <div id="tdBw" class="${t.border ? '' : 'dis'}"><div class="sec">테두리 모양</div><div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['solid', '실선'], ['double', '이중선']].map(([v, l]) => `<button data-tdl="${v}" aria-pressed="${t.line === v}">${l}</button>`).join('')}</div><div class="sec">테두리 굵기</div><div class="seg3">${[[2, '얇게'], [3, '보통'], [4, '굵게']].map(([v, l]) => `<button data-tdw="${v}" aria-pressed="${+t.width === v}">${l}</button>`).join('')}</div></div>
     <div id="tdLb" class="${t.label ? '' : 'dis'}"><div class="sec">라벨 글자</div><input class="field" type="text" id="tdText" maxlength="6" value="${esc(t.text)}" placeholder="오늘" aria-label="라벨 글자"></div>`;
 }
 function todayPv() {
@@ -2101,6 +2105,7 @@ function setToday(patch) {
   const t = TD();
   document.querySelectorAll('[data-tdc]').forEach(x => x.setAttribute('aria-pressed', (t.color || '') === x.dataset.tdc));
   document.querySelectorAll('[data-tdw]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.tdw === +t.width));
+  document.querySelectorAll('[data-tdl]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tdl === t.line));
   $('#tdBw') && $('#tdBw').classList.toggle('dis', !t.border);
   $('#tdLb') && $('#tdLb').classList.toggle('dis', !t.label);
   todayPv();
@@ -2109,6 +2114,7 @@ function setToday(patch) {
 function todayClick(e) {
   const c = e.target.closest('[data-tdc]'); if (c) return setToday({color: c.dataset.tdc});
   const w = e.target.closest('[data-tdw]'); if (w) return setToday({width: +w.dataset.tdw});
+  const ln = e.target.closest('[data-tdl]'); if (ln) return setToday({line: ln.dataset.tdl});
 }
 function todayBind() {
   todayPv();
